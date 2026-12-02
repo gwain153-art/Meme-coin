@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rug Lord">
+<meta name="theme-color" content="#0a0a12">
+<title>Rug Lord</title>
+<style>
+:root{--bg:#0a0a12;--card:#141422;--card2:#1c1c2e;--line:#2a2a40;--txt:#eef;--dim:#8a8aa8;--g:#39ff88;--r:#ff3b5c;--y:#ffd23f;--p:#b26bff;--b:#4dc3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,sans-serif;font-size:15px}
+body{padding:env(safe-area-inset-top) 0 calc(96px + env(safe-area-inset-bottom));overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.mono{font-family:ui-monospace,Menlo,monospace}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+input{font:inherit}
+#top{position:sticky;top:0;z-index:5;background:rgba(10,10,18,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:10px 14px 8px;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px}
+.sp{flex:1}
+#cash{font-size:26px;font-weight:800;color:var(--g)}
+#title{font-size:12px;color:var(--p);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.bar{height:7px;background:#000;border-radius:4px;overflow:hidden;flex:1}
+.bar>i{display:block;height:100%;border-radius:4px;transition:width .4s}
+.lbl{font-size:11px;color:var(--dim);width:54px}
+.mini{font-size:12px;padding:5px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
+.mini:disabled{opacity:.35}
+#tabs{display:flex;gap:6px;padding:10px 14px 0}
+#tabs button{flex:1;padding:8px;border-radius:10px;background:var(--card);color:var(--dim);font-weight:700}
+#tabs button.on{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+main{padding:10px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+h3{margin:0 0 10px;font-size:13px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.field{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d0d18;color:var(--txt);margin-bottom:10px;font-size:16px;-webkit-user-select:text;user-select:text}
+.emo{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px}
+.emo button{font-size:24px;padding:6px 0;border-radius:10px;background:var(--card2)}
+.emo button.on{outline:2px solid var(--g)}
+.seeds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seeds button{padding:10px 4px;border-radius:10px;background:var(--card2);font-weight:700}
+.seeds button.on{outline:2px solid var(--g);color:var(--g)}
+.seeds button:disabled{opacity:.3}
+.big{width:100%;padding:16px;border-radius:14px;font-size:18px;font-weight:900;letter-spacing:.04em}
+.go{background:var(--g);color:#000}
+.go:disabled{opacity:.35}
+.hint{font-size:12px;color:var(--dim);line-height:1.4}
+#cHead{display:flex;align-items:center;gap:10px}
+#cEmo{font-size:40px}
+#cName{font-size:18px;font-weight:800}
+#cTick{color:var(--dim);font-size:13px}
+#cPrice{font-size:22px;font-weight:800;text-align:right}
+#cChg{font-size:13px;text-align:right}
+canvas{width:100%;height:150px;display:block;margin:10px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--card2);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:16px}
+.stat span{font-size:11px;color:var(--dim);text-transform:uppercase}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{position:relative;overflow:hidden;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;min-height:62px}
+.act .e{font-size:20px}
+.act .n{font-weight:700;font-size:13px;display:block}
+.act .c{font-size:12px;color:var(--y)}
+.act .cd{position:absolute;left:0;bottom:0;height:3px;background:var(--b)}
+.act:disabled{opacity:.4}
+.act:active:not(:disabled){transform:scale(.97)}
+.act.wide{grid-column:span 2}
+#feed{max-height:260px;overflow:hidden;display:flex;flex-direction:column;gap:5px}
+.msg{font-size:13px;line-height:1.3;animation:in .3s}
+.msg b{color:var(--b)}
+.msg.ev{color:var(--y);font-weight:600}
+.msg.bad{color:var(--r);font-weight:600}
+.msg.good{color:var(--g);font-weight:600}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+#rug{background:linear-gradient(90deg,#ff3b5c,#ff7a2f);color:#fff;box-shadow:0 0 24px rgba(255,59,92,.45)}
+#rug small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.grave{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.grave:last-child{border:0}
+.grave .e{font-size:26px}
+#modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+#mBox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;width:100%;max-width:400px;text-align:center;animation:pop .35s}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+#mBox h2{margin:6px 0;font-size:26px}
+#mBox .bigE{font-size:60px}
+#mBox p{color:var(--dim);line-height:1.45}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 110px);transform:translateX(-50%);z-index:15;background:var(--card2);border:1px solid var(--line);padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.flash{animation:flash .8s}
+@keyframes flash{0%{background:rgba(255,59,92,.6)}100%{background:transparent}}
+</style>
+</head>
+<body>
+<div id="top">
+  <div class="row"><div><div id="title">Broke degen</div><div id="cash" class="mono">$1,000</div></div><div class="sp"></div>
+    <div style="text-align:right"><div class="hint">Net worth</div><div id="nw" class="mono" style="font-weight:700">$1,000</div></div></div>
+  <div class="row" style="margin-top:8px"><span class="lbl">🚨 Heat</span><div class="bar"><i id="heatBar" style="background:var(--r)"></i></div><button class="mini" id="lawyer">🧑‍⚖️ Lawyer</button></div>
+  <div class="row" style="margin-top:6px"><span class="lbl">🕵️ Infamy</span><div class="bar"><i id="infBar" style="background:var(--p)"></i></div><button class="mini" id="burner">🔥 Burner</button></div>
+</div>
+<div id="tabs"><button id="tCoin" class="on">🪙 Coin</button><button id="tGrave">🪦 Graveyard</button><button id="tHelp">❓ How</button></div>
+<main>
+  <section id="vLaunch" style="display:none">
+    <div class="card">
+      <h3>Launch a shitcoin</h3>
+      <div class="row"><input id="iName" class="field" placeholder="Coin name" maxlength="20"><button class="mini" id="rndName" style="margin-bottom:10px;font-size:20px">🎲</button></div>
+      <input id="iTick" class="field mono" placeholder="TICKER" maxlength="6" style="text-transform:uppercase">
+      <h3>Mascot</h3>
+      <div class="emo" id="emoGrid"></div>
+      <h3>Seed liquidity</h3>
+      <div class="seeds" id="seedGrid"></div>
+      <p class="hint" id="launchHint"></p>
+      <button class="big go" id="launchBtn">🚀 DEPLOY</button>
+    </div>
+  </section>
+  <section id="vCoin" style="display:none">
+    <div class="card" id="coinCard">
+      <div id="cHead"><div id="cEmo"></div><div><div id="cName"></div><div id="cTick" class="mono"></div></div><div class="sp"></div><div><div id="cPrice" class="mono"></div><div id="cChg" class="mono"></div></div></div>
+      <canvas id="chart"></canvas>
+      <div class="stats">
+        <div class="stat"><span>Market cap</span><b id="sMcap" class="mono"></b></div>
+        <div class="stat"><span>Holders (victims)</span><b id="sHold" class="mono"></b></div>
+        <div class="stat"><span>Hype</span><b id="sHype" class="mono"></b><div class="bar" style="margin-top:4px"><i id="hypeBar" style="background:var(--y)"></i></div></div>
+        <div class="stat"><span>Trust</span><b id="sTrust" class="mono"></b><div class="bar" style="margin-top:4px"><i id="trustBar" style="background:var(--b)"></i></div></div>
+      </div>
+    </div>
+    <div class="card"><h3>Advertise</h3><div class="acts" id="adGrid"></div></div>
+    <div class="card"><h3>Schemes</h3><div class="acts" id="schemeGrid"></div></div>
+    <div class="card"><h3>Live chat</h3><div id="feed"></div></div>
+  </section>
+  <section id="vGrave" style="display:none"><div class="card"><h3>Rugged coins</h3><div id="graveList"></div></div></section>
+  <section id="vHelp" style="display:none"><div class="card"><h3>How to be a menace</h3>
+    <p class="hint" style="font-size:14px">
+    1. <b>Launch</b> a coin. You put in seed liquidity and keep 15% of supply as your dev bag.<br><br>
+    2. <b>Advertise</b> to pump hype. Hype + trust + momentum = degens aping in. Every dollar they buy with lands in the pool.<br><br>
+    3. <b>The pool is yours.</b> Hit RUG PULL to yank all of it. Everyone holding gets wrecked.<br><br>
+    4. <b>Heat</b> goes up with every rug (more holders = more heat). Over ~60 the feds start circling. At 100 you're getting arrested any second and lose everything. Lawyers cool it down.<br><br>
+    5. <b>Infamy</b> makes new coins less trusted. Spin up a burner wallet to shake it off.<br><br>
+    6. Dumping your dev bag is a quieter "soft rug" with way less heat, but holders notice and panic.<br><br>
+    Go from $1K to a billion. Or end up in a cell.</p>
+    <button class="big" style="background:var(--card2);margin-top:8px" id="resetBtn">♻️ Wipe save & restart</button>
+  </div></section>
+</main>
+<div id="dock" style="display:none"><button class="big" id="rug">🧶 RUG PULL<small id="rugSub"></small></button></div>
+<div id="toast"></div>
+<div id="modal"><div id="mBox"></div></div>
+
+<script>
+const SUPPLY=1e9, TICK=500, KEY='ruglord_v1';
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function poisson(l){if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L&&k<50);return k-1}
+function money(n){const a=Math.abs(n),s=n<0?'-':'';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e4)return s+'$'+(a/1e3).toFixed(1)+'K';if(a>=1000)return s+'$'+Math.round(a).toLocaleString('en-GB');return s+'$'+a.toFixed(a<100&&a%1?2:0)}
+function priceFmt(p){if(!isFinite(p)||p<=0)return '$0';if(p>=0.01)return '$'+p.toFixed(4);const[m,e]=p.toExponential(3).split('e');const z=-parseInt(e)-1;const sub='₀₁₂₃₄₅₆₇₈₉';return '$0.0'+String(z).split('').map(d=>sub[d]).join('')+m.replace('.','')}
+
+const EMOJIS=['🐸','🐶','🐱','🦍','🚀','💩','🍌','🐹','🦆','🍆','🧠','👽','🤡','🐳','🔥','💎'];
+const N1=['Baby','Turbo','Based','Giga','Mega','Sad','Wif','Retarded','Moon','Elon','Daddy','Cum','Pepe','Doge','Sigma','Rizz','Skibidi','Trump','Goblin','Cope'];
+const N2=['Inu','Coin','Hat','Cat','Frog','Rocket','Bonk','Banana','Duck','Toilet','Brain','Gains','Rug','Cash','Hamster','Ape','Shib','Moon','Wojak','Bags'];
+const HANDLES=['0xChad','sol_maxi','degenKev','moonboi','paperhands_pete','wagmi_wendy','ape_lord','lambo_luke','nana_bags','exitliq_eric','cryptoDad69','rekt_rachel','gm_gary','larp_larry','bagholder_bob','fomo_fiona','dyor_dave','satoshi_jr','hodl_hannah','jeet_jim'];
+const CHAT={
+ up:['LFG 🚀🚀','$T to a billion mcap','dev is based af','just aped my rent money','wen binance','this is THE one','100x easy','sold my car for $T','not selling till lambo','we are so early','$T army 💪','chart is vertical holy','told my mum to buy'],
+ down:['why red??','dev??','hold the line 💎🙌','buying the dip','is this a rug','bro what','i told my wife this was safe','who is selling','jeets out','cto incoming?','dev pls say something'],
+ flat:['gm','wen moon','chart looking juicy','who is the dev','ser','any alpha','$T sleeping giant','dev doxxed?','vibes are immaculate','just a matter of time'],
+ rug:['WTF','RUGGED','my life savings 😭','reported to the cops','dev you absolute scum','I KNEW IT','gonna find you','lmaooo knew it','bro took everything','refund???','pray for me']
+};
+const ADS=[
+ {id:'x',e:'🐦',n:'Shill on X',cost:25,hype:7,cd:10},
+ {id:'tg',e:'📣',n:'Telegram raid',cost:150,hype:16,cd:20},
+ {id:'meme',e:'🖼️',n:'Meme farm',cost:600,hype:28,cd:30},
+ {id:'inf',e:'🤳',n:'Pay an influencer',cost:2500,hype:45,cd:40,risk:.12},
+ {id:'celeb',e:'⭐',n:'Fake celeb tweet',cost:12000,hype:70,cd:60,heat:12},
+ {id:'bb',e:'🗽',n:'Times Sq billboard',cost:80000,hype:100,cd:90,trust:15}
+];
+const SEEDS=[100,500,2000,10000,50000,250000,1e6,5e6,25e6];
+const TITLES=[[0,'Broke degen'],[3000,'Pump.fun scrub'],[20000,'Telegram rat'],[100000,'CT menace'],[1e6,'Rug lord'],[1e7,'Do Kwon tier'],[1e8,'SBF tier'],[1e9,'Final boss of crypto']];
+
+let S, ui={emoji:'🐸',seed:100}, tab='coin';
+function fresh(){return{cash:1000,heat:0,infamy:0,rugs:0,earned:0,peak:1000,coin:null,grave:[],busted:false}}
+function load(){try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+S=load()||fresh();
+
+const price=c=>c&&c.poolTok>0?c.poolUsd/c.poolTok:0;
+const mcap=c=>price(c)*SUPPLY;
+const netWorth=()=>S.cash+(S.coin?S.coin.poolUsd:0);
+function buyUsd(c,usd){const k=c.poolUsd*c.poolTok;c.poolUsd+=usd;const nt=k/c.poolUsd;const out=c.poolTok-nt;c.poolTok=nt;return out}
+function sellTok(c,tok){const k=c.poolUsd*c.poolTok;c.poolTok+=tok;const nu=k/c.poolTok;const out=c.poolUsd-nu;c.poolUsd=nu;return out}
+
+let feedBuf=[];
+function say(txt,cls){feedBuf.unshift({txt,cls});if(feedBuf.length>25)feedBuf.pop();renderFeed()}
+function chat(kind){const c=S.coin;if(!c)return;say(`<b>@${pick(HANDLES)}</b> ${pick(CHAT[kind]).replace('$T','$'+c.ticker)}`)}
+function toast(t){const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function buzz(ms){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h){h.postMessage(Array.isArray(ms)?'heavy':ms>=40?'heavy':'light');return}navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+/* ---------- actions ---------- */
+function launch(){
+ const name=$('#iName').value.trim()||randName();
+ let tick=($('#iTick').value.trim()||name.replace(/[^a-z]/gi,'').slice(0,5)).toUpperCase().slice(0,6)||'RUG';
+ const cost=ui.seed+fee();
+ if(S.cash<cost)return toast('Too broke for that seed');
+ S.cash-=cost;
+ const trust=clamp(65-S.infamy,5,90);
+ const c={name,ticker:tick,emoji:ui.emoji,poolUsd:ui.seed,poolTok:SUPPLY*.85,devTok:SUPPLY*.15,pubTok:0,seed:ui.seed,spent:cost,holders:1,hype:20,trust,ath:0,hist:[],age:0,cd:{},lock:false,devSold:0,peakMcap:0};
+ c.ath=price(c);c.hist.push(c.ath);c.peakMcap=mcap(c);
+ S.coin=c;feedBuf=[];
+ say(`🚀 $${tick} deployed. ${S.infamy>30?'Chat already recognises your wallet...':'Snipers incoming.'}`,'ev');
+ $('#iName').value='';$('#iTick').value='';
+ buildCoin();render();save();
+}
+const fee=()=>Math.max(50,Math.round(ui.seed*0.02));
+function randName(){return pick(N1)+' '+pick(N2)}
+
+function advertise(ad){
+ const c=S.coin;if(!c||S.cash<ad.cost||(c.cd[ad.id]||0)>0)return;
+ S.cash-=ad.cost;c.spent+=ad.cost;c.cd[ad.id]=ad.cd*1000/TICK;
+ const gain=ad.hype*(1-c.hype/140);c.hype=clamp(c.hype+gain,0,100);
+ if(ad.trust)c.trust=clamp(c.trust+ad.trust,0,100);
+ if(ad.heat)S.heat+=ad.heat;
+ say(`${ad.e} ${ad.n}: +${gain.toFixed(0)} hype`,'good');
+ if(ad.risk&&Math.random()<ad.risk){c.trust=clamp(c.trust-25,0,100);S.heat+=8;say('📸 The influencer leaked your DMs. Trust tanking.','bad');toast('📸 Influencer leaked the DMs');}
+ render();
+}
+function fakeLock(){const c=S.coin,cost=lockCost();if(!c||c.lock||S.cash<cost)return;S.cash-=cost;c.spent+=cost;c.lock=true;c.trust=clamp(c.trust+22,0,100);S.heat+=4;say('🔒 "Liquidity locked for 1 year" (it is not)','good');render()}
+const lockCost=()=>S.coin?Math.max(200,Math.round(S.coin.poolUsd*.03)):200;
+function selfPump(){const c=S.coin;const amt=pumpAmt();if(!c||amt<10)return;S.cash-=amt;c.spent+=amt;c.devTok+=buyUsd(c,amt);c.hype=clamp(c.hype+4,0,100);say(`🟢 Mystery wallet bought ${money(amt)}`,'good');render()}
+const pumpAmt=()=>Math.floor(S.cash*.25);
+function devDump(){
+ const c=S.coin;if(!c||c.devTok<1)return;
+ const tok=c.devTok*.25;c.devTok-=tok;const out=sellTok(c,tok);S.cash+=out;c.devSold+=out;
+ c.hype=clamp(c.hype-12,0,100);c.trust=clamp(c.trust-10,0,100);S.heat+=2+c.holders*.02;
+ say(`🔴 Dev wallet sold ${money(out)}`,'bad');setTimeout(()=>chat('down'),400);setTimeout(()=>chat('down'),900);
+ buzz(40);render();
+}
+function rug(){
+ const c=S.coin;if(!c)return;
+ const take=c.poolUsd,victims=c.holders;
+ const heat=(8+victims*.12+Math.log10(take+1)*4)*(c.lock?1.5:1);
+ S.cash+=take;S.heat+=heat;S.infamy=clamp(S.infamy+12+Math.log10(take+1)*2,0,100);S.rugs++;
+ const profit=take+c.devSold-c.spent;S.earned+=Math.max(0,profit);
+ S.grave.unshift({e:c.emoji,n:c.name,t:c.ticker,take:take+c.devSold,profit,victims,peak:c.peakMcap,age:c.age});
+ S.coin=null;
+ buzz([80,50,200]);document.body.classList.add('flash');setTimeout(()=>document.body.classList.remove('flash'),800);
+ const rage=[0,1,2,3].map(()=>`<div class="msg"><b>@${pick(HANDLES)}</b> ${pick(CHAT.rug)}</div>`).join('');
+ modal(`<div class="bigE">🧶💰</div><h2 style="color:var(--g)">+${money(take)}</h2>
+  <p>You yanked the pool on <b>$${c.ticker}</b>. <b>${victims}</b> holders left holding worthless bags.<br>Net profit on this one: <b style="color:${profit>=0?'var(--g)':'var(--r)'}">${money(profit)}</b><br>Heat <b style="color:var(--r)">+${heat.toFixed(0)}</b>${c.lock?' (fake lock made it worse)':''}</p>
+  <div style="text-align:left;background:#0d0d18;border-radius:12px;padding:10px;margin:10px 0">${rage}</div>
+  <button class="big go" onclick="closeModal()">Next victims 😈</button>`);
+ save();render();
+}
+function lawyer(){const cost=lawyerCost();if(S.heat<1||S.cash<cost)return;S.cash-=cost;S.heat=Math.max(0,S.heat-35);toast('🧑‍⚖️ Lawyer made some calls. Heat −35');render()}
+const lawyerCost=()=>Math.max(500,Math.round(netWorth()*.12));
+function burner(){const cost=burnerCost();if(S.infamy<1||S.cash<cost)return;S.cash-=cost;S.infamy*=.35;toast('🔥 New wallet, new you. Infamy down');render()}
+const burnerCost=()=>Math.max(300,Math.round(netWorth()*.05));
+
+function busted(){
+ const lost=netWorth();S.busted=true;S.coin=null;save();buzz([300,100,300]);
+ document.body.classList.add('shake');
+ modal(`<div class="bigE">🚔</div><h2 style="color:var(--r)">BUSTED</h2>
+ <p>The feds kicked your door in and froze <b>${money(lost)}</b>.<br><br>${S.rugs} rugs · ${money(S.earned)} total extracted · peak net worth ${money(S.peak)}<br><br>Title at time of arrest: <b style="color:var(--p)">${titleFor(S.peak)}</b></p>
+ <button class="big go" onclick="restart()">Get out on bail & go again</button>`);
+}
+function restart(){S=fresh();feedBuf=[];closeModal();save();render()}
+
+/* ---------- simulation ---------- */
+function step(){
+ if(S.busted)return;
+ const c=S.coin;
+ S.heat=Math.max(0,S.heat-.08);S.infamy=Math.max(0,S.infamy-.012);
+ if(S.heat>60&&Math.random()<Math.pow((S.heat-60)/40,2)*.03){render();return busted()}
+ if(S.heat>75&&Math.random()<.01)say('👮 Unmarked car outside your house...','bad');
+ if(c){
+  c.age++;
+  for(const k in c.cd)if(c.cd[k]>0)c.cd[k]--;
+  const p0=price(c),back=c.hist[Math.max(0,c.hist.length-20)],m=back?p0/back-1:0;
+  const draw=c.ath>0?1-p0/c.ath:0;
+  // buys
+  const lam=(.08+c.hype/45)*(.35+c.trust/100)*clamp(1+m*2,.3,3);
+  const nb=poisson(lam);
+  for(let i=0;i<nb;i++){
+   const base=(8+1.2*Math.sqrt(c.poolUsd))*(1+c.hype/25);
+   const usd=base*Math.exp(randn()*.9);
+   c.pubTok+=buyUsd(c,usd);
+   if(Math.random()<.6)c.holders++;
+   if(Math.random()<.25)say(`<span style="color:var(--g)">+ ${money(usd)}</span> <b>@${pick(HANDLES)}</b> bought`);
+  }
+  // sells
+  const fear=draw*.9+(1-c.hype/100)*.35+(1-c.trust/100)*.25;
+  const mu=.03+fear*.5+Math.max(0,m)*.6+Math.max(0,-m)*1.2;
+  const ns=c.pubTok>0?poisson(mu):0;
+  for(let i=0;i<ns;i++){
+   const tok=c.pubTok*rnd(.004,.025);c.pubTok-=tok;const out=sellTok(c,tok);
+   if(Math.random()<.4&&c.holders>1)c.holders--;
+   if(Math.random()<.2)say(`<span style="color:var(--r)">− ${money(out)}</span> <b>@${pick(HANDLES)}</b> sold`);
+  }
+  // hype dynamics
+  c.hype=clamp(c.hype-(.25+c.hype*.006)+(m>.25?.8:0),0,100);
+  c.trust=clamp(c.trust+(c.trust<50?.02:-.01),0,100);
+  // random events
+  if(Math.random()<.012)event(c);
+  if(Math.random()<.06)chat(m>.08?'up':m<-.08?'down':'flat');
+  const p=price(c);c.hist.push(p);if(c.hist.length>240)c.hist.shift();
+  if(p>c.ath)c.ath=p;c.peakMcap=Math.max(c.peakMcap,mcap(c));
+ }
+ S.peak=Math.max(S.peak,netWorth());
+ if(!c&&S.cash<160&&!S.busted&&!$('#modal').classList.contains('on')){
+  S.busted=true;save();
+  modal(`<div class="bigE">🪦</div><h2>REKT</h2><p>You can't even afford to deploy a coin. Pathetic.<br><br>${S.rugs} rugs · peak ${money(S.peak)}</p><button class="big go" onclick="restart()">Start over</button>`);
+ }
+ render();
+}
+function event(c){
+ const r=Math.random(),T='$'+c.ticker;
+ if(r<.22){const usd=c.poolUsd*rnd(.15,.5)+300;c.pubTok+=buyUsd(c,usd);c.holders++;c.hype=clamp(c.hype+8,0,100);say(`🐳 Whale aped ${money(usd)} into ${T}`,'ev');toast(`🐳 Whale bought ${money(usd)}`)}
+ else if(r<.4){c.hype=clamp(c.hype+28,0,100);say(`📈 ${T} is trending on CT`,'ev');toast('📈 Trending on CT!')}
+ else if(r<.55){c.hype=clamp(c.hype+18,0,100);say(`🗣️ Random KOL shilled ${T} for free`,'ev')}
+ else if(r<.72&&c.pubTok>0){const tok=c.pubTok*.3;c.pubTok-=tok;const out=sellTok(c,tok);say(`🤖 Sniper bot dumped ${money(out)}`,'bad')}
+ else if(r<.86){c.trust=clamp(c.trust-15,0,100);c.hype=clamp(c.hype-8,0,100);S.heat+=4;say('🕵️ An on-chain sleuth is tracing your wallets','bad');toast('🕵️ Sleuth on your trail')}
+ else if(S.heat>40){S.heat+=6;say('👮 Rumours of an SEC subpoena','bad');toast('👮 SEC sniffing around')}
+ else{c.hype=clamp(c.hype+12,0,100);say(`🐸 Someone made ${T} memes that actually slap`,'ev')}
+}
+
+/* ---------- UI ---------- */
+function titleFor(v){let t=TITLES[0][1];for(const[a,n]of TITLES)if(v>=a)t=n;return t}
+function modal(h){$('#mBox').innerHTML=h;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on');document.body.classList.remove('shake')}
+function renderFeed(){const f=$('#feed');if(!f)return;f.innerHTML=feedBuf.map(m=>`<div class="msg ${m.cls||''}">${m.txt}</div>`).join('')}
+
+function buildLaunch(){
+ $('#emoGrid').innerHTML=EMOJIS.map(e=>`<button data-e="${e}" class="${e===ui.emoji?'on':''}">${e}</button>`).join('');
+ $('#seedGrid').innerHTML=SEEDS.map(s=>`<button data-s="${s}">${money(s)}</button>`).join('');
+}
+function renderLaunch(){
+ if(S.cash<ui.seed+fee()){let best=SEEDS[0];for(const s of SEEDS){const f=Math.max(50,Math.round(s*.02));if(S.cash>=s+f)best=s}ui.seed=best}
+ document.querySelectorAll('#seedGrid button').forEach(b=>{const s=+b.dataset.s;b.disabled=S.cash<s+Math.max(50,Math.round(s*.02));b.classList.toggle('on',s===ui.seed)});
+ const t=clamp(65-S.infamy,5,90);
+ $('#launchHint').innerHTML=`Cost: <b>${money(ui.seed+fee())}</b> (seed + ${money(fee())} deploy fee). Bigger seed = bigger buyers, steadier chart.<br>Starting trust: <b>${t.toFixed(0)}</b>${S.infamy>20?' (your rep precedes you)':''}`;
+ $('#launchBtn').disabled=S.cash<ui.seed+fee();
+}
+function buildCoin(){
+ $('#adGrid').innerHTML=ADS.map(a=>`<button class="act" data-ad="${a.id}"><span class="e">${a.e}</span><span class="n">${a.n}</span><span class="c">${money(a.cost)}${a.heat?' · 🚨+'+a.heat:''}${a.risk?' · risky':''}${a.trust?' · +trust':''}</span><i class="cd"></i></button>`).join('');
+ $('#schemeGrid').innerHTML=`
+ <button class="act" id="bLock"><span class="e">🔒</span><span class="n">Fake LP lock</span><span class="c"></span></button>
+ <button class="act" id="bPump"><span class="e">🟢</span><span class="n">Pump it yourself</span><span class="c"></span></button>
+ <button class="act wide" id="bDump"><span class="e">🔴</span><span class="n">Dump 25% of dev bag (soft rug)</span><span class="c"></span></button>`;
+}
+let lastView='';
+function render(){
+ // top
+ $('#cash').textContent=money(S.cash);$('#nw').textContent=money(netWorth());$('#title').textContent=titleFor(S.peak);
+ $('#heatBar').style.width=clamp(S.heat,0,100)+'%';$('#infBar').style.width=clamp(S.infamy,0,100)+'%';
+ $('#heatBar').parentElement.classList.toggle('shake',S.heat>85);
+ const lc=lawyerCost(),bc=burnerCost();
+ $('#lawyer').textContent='🧑‍⚖️ '+money(lc);$('#lawyer').disabled=S.heat<1||S.cash<lc;
+ $('#burner').textContent='🔥 '+money(bc);$('#burner').disabled=S.infamy<1||S.cash<bc;
+ const c=S.coin;
+ const view=tab==='grave'?'grave':tab==='help'?'help':c?'coin':'launch';
+ if(view!==lastView){
+  ['vLaunch','vCoin','vGrave','vHelp'].forEach(id=>$('#'+id).style.display='none');
+  $({launch:'#vLaunch',coin:'#vCoin',grave:'#vGrave',help:'#vHelp'}[view]).style.display='';
+  if(view==='coin'&&!$('#adGrid').children.length)buildCoin();
+  lastView=view;
+ }
+ $('#dock').style.display=c&&view==='coin'?'':'none';
+ if(view==='launch')renderLaunch();
+ if(view==='grave')renderGrave();
+ if(view==='coin'&&c){
+  const p=price(c),h=c.hist,back=h[Math.max(0,h.length-60)]||p,chg=back?(p/back-1)*100:0;
+  $('#cEmo').textContent=c.emoji;$('#cName').textContent=c.name;$('#cTick').textContent='$'+c.ticker+' · '+fmtAge(c.age)+(c.lock?' · 🔒':'');
+  $('#cPrice').textContent=priceFmt(p);
+  $('#cChg').textContent=(chg>=0?'▲ ':'▼ ')+Math.abs(chg).toFixed(1)+'% (30s)';$('#cChg').style.color=chg>=0?'var(--g)':'var(--r)';
+  $('#sMcap').textContent=money(mcap(c));$('#sHold').textContent=c.holders.toLocaleString('en-GB');
+  $('#sHype').textContent=c.hype.toFixed(0);$('#hypeBar').style.width=c.hype+'%';
+  $('#sTrust').textContent=c.trust.toFixed(0);$('#trustBar').style.width=c.trust+'%';
+  document.querySelectorAll('[data-ad]').forEach(b=>{const a=ADS.find(x=>x.id===b.dataset.ad),cd=c.cd[a.id]||0;b.disabled=S.cash<a.cost||cd>0;b.querySelector('.cd').style.width=(cd/(a.cd*1000/TICK)*100)+'%'});
+  const lk=lockCost();$('#bLock .c').textContent=c.lock?'already "locked"':money(lk)+' · +trust · 🚨';$('#bLock').disabled=c.lock||S.cash<lk;
+  const pa=pumpAmt();$('#bPump .c').textContent='buy '+money(pa)+' (25% cash)';$('#bPump').disabled=pa<10;
+  $('#bDump .c').textContent=c.devTok>1?'≈ '+money(estDump(c))+' · spooks holders':'bag empty';$('#bDump').disabled=c.devTok<1;
+  $('#rugSub').textContent='Steal '+money(c.poolUsd)+' from '+c.holders+' holders';
+  drawChart(c);
+ }
+ if(c&&c.age%10===0)save();
+}
+function estDump(c){const k=c.poolUsd*c.poolTok,t=c.devTok*.25;return c.poolUsd-k/(c.poolTok+t)}
+function fmtAge(t){const s=Math.floor(t*TICK/1000);return s<60?s+'s':Math.floor(s/60)+'m '+(s%60)+'s'}
+function renderGrave(){
+ $('#graveList').innerHTML=S.grave.length?S.grave.map(g=>`<div class="grave"><span class="e">${g.e}</span><div style="flex:1"><b>${g.n}</b> <span class="mono hint">$${g.t}</span><div class="hint">${g.victims} victims · peak mcap ${money(g.peak)} · lived ${fmtAge(g.age)}</div></div><div class="mono" style="color:${g.profit>=0?'var(--g)':'var(--r)'};font-weight:800">${g.profit>=0?'+':''}${money(g.profit)}</div></div>`).join('')
+ +`<p class="hint" style="margin-top:10px">${S.rugs} rugs · ${money(S.earned)} profit extracted · peak ${money(S.peak)}</p>`:'<p class="hint">No bodies yet. Go launch something.</p>';
+}
+function drawChart(c){
+ const cv=$('#chart'),dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+ if(cv.width!==w*dpr){cv.width=w*dpr;cv.height=h*dpr}
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+ const d=c.hist;if(d.length<2)return;
+ let mn=Math.min(...d),mx=Math.max(...d);if(mx===mn){mx*=1.01;mn*=.99}
+ const up=d[d.length-1]>=d[0],col=up?'#39ff88':'#ff3b5c';
+ const X=i=>i/(d.length-1)*w,Y=v=>h-6-(v-mn)/(mx-mn)*(h-12);
+ x.beginPath();d.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+ x.strokeStyle=col;x.lineWidth=2;x.stroke();
+ x.lineTo(w,h);x.lineTo(0,h);x.closePath();
+ const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,up?'rgba(57,255,136,.25)':'rgba(255,59,92,.25)');g.addColorStop(1,'transparent');x.fillStyle=g;x.fill();
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('click',e=>{
+ if(e.target.closest('button'))buzz(10);
+ const em=e.target.closest('[data-e]');if(em){ui.emoji=em.dataset.e;document.querySelectorAll('#emoGrid button').forEach(b=>b.classList.toggle('on',b===em));return}
+ const sd=e.target.closest('[data-s]');if(sd&&!sd.disabled){ui.seed=+sd.dataset.s;renderLaunch();return}
+ const ad=e.target.closest('[data-ad]');if(ad&&!ad.disabled){advertise(ADS.find(a=>a.id===ad.dataset.ad));return}
+});
+$('#rndName').onclick=()=>{const n=randName();$('#iName').value=n;$('#iTick').value=n.split(' ').map(w=>w.slice(0,3)).join('').toUpperCase().slice(0,6)};
+$('#launchBtn').onclick=launch;
+$('#vCoin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='bLock')fakeLock();if(b.id==='bPump')selfPump();if(b.id==='bDump')devDump()});
+$('#rug').onclick=rug;
+$('#lawyer').onclick=lawyer;$('#burner').onclick=burner;
+$('#resetBtn').onclick=()=>modal(`<div class="bigE">♻️</div><h2>Wipe everything?</h2><p>Back to $1K, graveyard cleared.</p><button class="big" style="background:var(--r);color:#fff;margin-bottom:8px" onclick="restart()">Wipe it</button><button class="big" style="background:var(--card2)" onclick="closeModal()">Nah</button>`);
+function setTab(t){tab=t;['tCoin','tGrave','tHelp'].forEach(id=>$('#'+id).classList.remove('on'));$({coin:'#tCoin',grave:'#tGrave',help:'#tHelp'}[t]).classList.add('on');render()}
+$('#tCoin').onclick=()=>setTab('coin');$('#tGrave').onclick=()=>setTab('grave');$('#tHelp').onclick=()=>setTab('help');
+
+buildLaunch();
+if(S.busted){restart()}
+if(S.coin)buildCoin();
+render();
+setInterval(()=>{if(!document.hidden)step()},TICK);
+window.addEventListener('pagehide',save);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+</script>
+</body>
+</html>
