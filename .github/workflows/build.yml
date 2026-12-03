@@ -5,8 +5,12 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - run: chmod +x build_ipa.sh && ./build_ipa.sh
+      - run: chmod +x build_ipa.sh && ./build_ipa.sh && ./build_ipa.sh lifesim TenKLives
       - uses: actions/upload-artifact@v4
         with:
           name: RugLord-ipa
           path: build/RugLord.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TenKLives-ipa
+          path: build/TenKLives.ipa

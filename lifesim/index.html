@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0e1a">
+<title>10K Lives</title>
+<style>
+/*
+VOICE: calm observatory, you are a god watching ants chase money
+IDEA: a lab instrument plotting 10,000 lives as a living star field
+PICTURE: the swarm itself, every person a dot, wealth on a log scale
+COLOUR/TYPE: deep navy night, gold for the rich, teal for data, rose for misfortune; SF Rounded, tabular numbers
+LAYOUT: compact sticky year/controls bar, one tab at a time, bottom tab bar
+*/
+:root{--bg:#0a0e1a;--card:rgba(20,26,44,.82);--card2:rgba(255,255,255,.06);--line:rgba(255,255,255,.09);--txt:#eef1ff;--dim:#8a93b3;--gold:#f5c451;--teal:#4fd1c5;--rose:#f8717a;--vio:#a78bfa;--blue:#60a5fa}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--txt);font:15px/1.4 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;background:radial-gradient(100% 50% at 50% 0%,rgba(96,165,250,.16),transparent 70%),radial-gradient(80% 40% at 100% 60%,rgba(245,196,81,.07),transparent 70%),var(--bg);min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;overflow-x:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.38}
+.num{font-variant-numeric:tabular-nums}
+.gold{color:var(--gold)}.teal{color:var(--teal)}.rose{color:var(--rose)}.dim{color:var(--dim)}
+.grow{flex:1}.row{display:flex;align-items:center;gap:8px}
+.sub{font-size:12px;color:var(--dim)}
+h3{margin:0 0 10px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+h3 .sp{flex:1}
+#top{position:sticky;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 8px) 14px 10px;background:rgba(10,14,26,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,var(--gold),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+#yearT{font-size:26px;font-weight:900;line-height:1.05}
+#ageT{font-size:12px;color:var(--dim)}
+.ctl{width:44px;height:44px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:18px;display:grid;place-items:center}
+.ctl.main{background:linear-gradient(135deg,var(--gold),#f59e0b);color:#1a1300;border:0;width:52px}
+.speed{min-width:50px;font-size:13px;font-weight:900}
+.prog{height:5px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s}
+main{padding:12px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+#worldWrap{position:relative;height:min(58vh,470px);margin:0 -6px}
+#world{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.axisSel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:8px}
+.axisSel::-webkit-scrollbar{display:none}
+.chip{padding:7px 11px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:12px;font-weight:800;white-space:nowrap;flex:none}
+.chip.on{background:rgba(79,209,197,.18);border-color:var(--teal);color:var(--teal)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--dim);margin-top:6px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpi{background:var(--card2);border-radius:12px;padding:9px 11px}
+.kpi span{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+.kpi b{display:block;font-size:18px;font-weight:900;margin-top:1px;white-space:nowrap}
+.powers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pw{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;min-height:74px;transition:transform .08s}
+.pw:active{transform:scale(.95)}
+.pw .e{font-size:24px;display:block}
+.pw b{font-size:12px;display:block;margin-top:3px}
+.pw.q{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+canvas.chart{width:100%;height:170px;display:block}
+.bars{display:flex;flex-direction:column;gap:8px}
+.br{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.br .t{height:12px;border-radius:6px;background:rgba(255,255,255,.06);position:relative;overflow:hidden}
+.br .t i{position:absolute;top:0;bottom:0;border-radius:6px}
+.br .v{text-align:right;font-weight:900}
+.rich{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.rich:last-child{border:0}
+.rk{width:30px;text-align:center;font-weight:900;color:var(--dim)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;background:var(--card2)}
+.mini{display:flex;gap:4px;margin-top:4px}
+.mini span{font-size:10px;padding:2px 6px;border-radius:6px;background:var(--card2);color:var(--dim);font-weight:800}
+.sl{padding:12px 0;border-bottom:1px solid var(--line)}
+.sl:last-child{border:0}
+.sl .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.sl .top b{flex:1}
+.sl .val{font-weight:900;color:var(--teal);font-size:13px}
+input[type=range]{width:100%;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pre{padding:11px;border-radius:12px;background:var(--card2);border:1px solid var(--line);text-align:left}
+.pre b{display:block;font-size:13px}.pre small{color:var(--dim);font-size:11px;line-height:1.3;display:block;margin-top:2px}
+.big{width:100%;padding:15px;border-radius:15px;font-size:17px;font-weight:900}
+.go{background:linear-gradient(90deg,var(--gold),#f59e0b);color:#1a1300}
+.ghost{background:var(--card2);border:1px solid var(--line)}
+.exp{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;font-size:12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.exp:last-child{border:0}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:11;display:flex;background:rgba(12,16,30,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;font-weight:800;color:var(--dim);padding:5px 0}
+#nav button span{font-size:22px;filter:grayscale(.8);transition:.2s}
+#nav button.on{color:var(--txt)}#nav button.on span{filter:none;transform:translateY(-2px)}
+#modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#modal.on{display:flex}
+#mBox{background:linear-gradient(180deg,#18203a,#0f1526);border:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));width:100%;max-width:520px;max-height:88vh;overflow:auto;animation:up .3s cubic-bezier(.2,1,.3,1)}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+#mBox h2{margin:4px 0 2px;font-size:24px;font-weight:900}
+#mBox p{color:#b9c0dc;line-height:1.5}
+.tl{display:flex;flex-direction:column;gap:2px;margin:10px 0 16px}
+.ev{display:grid;grid-template-columns:44px 26px minmax(0,1fr) auto;gap:6px;align-items:center;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.ev .y{color:var(--dim);font-weight:800}
+.trait{display:grid;grid-template-columns:112px minmax(0,1fr) 62px;white-space:nowrap;gap:8px;align-items:center;font-size:12px;font-weight:700;margin:6px 0}
+.trait .t{height:8px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden}.trait .t i{display:block;height:100%;background:var(--teal)}
+.ins{background:var(--card2);border-radius:12px;padding:11px 12px;margin:8px 0;font-size:14px;line-height:1.45}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 96px);transform:translate(-50%,-8px);z-index:50;background:rgba(28,36,62,.97);border:1px solid var(--line);padding:10px 15px;border-radius:14px;font-weight:800;font-size:14px;opacity:0;transition:.3s;pointer-events:none;max-width:92vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="row">
+    <div class="grow"><div class="brand">10K Lives · God mode</div><div id="yearT" class="num">Year 0</div><div id="ageT"></div></div>
+    <button class="ctl" data-act="restart" title="New world">↺</button>
+    <button class="ctl speed num" data-act="speed" id="speedBtn">1×</button>
+    <button class="ctl main" data-act="play" id="playBtn">▶</button>
+  </div>
+  <div class="prog"><i id="progB"></i></div>
+</header>
+
+<main>
+  <section id="v-world">
+    <div class="card" style="padding:12px 12px 10px">
+      <div class="axisSel" id="axisSel"></div>
+      <div id="worldWrap"><canvas id="world"></canvas></div>
+      <div class="legend"><span><i style="background:var(--gold)"></i>Top 1%</span><span><i style="background:var(--teal)"></i>Top 10%</span><span><i style="background:#5b6b9a"></i>Everyone else</span><span><i style="background:var(--rose)"></i>Broke</span><span class="grow"></span><span>tap a dot</span></div>
+    </div>
+    <div class="card"><div class="kpis">
+      <div class="kpi"><span>Richest</span><b id="kRich" class="num gold"></b></div>
+      <div class="kpi"><span>Median wealth</span><b id="kMed" class="num"></b></div>
+      <div class="kpi"><span>Top 1% own</span><b id="kTop" class="num teal"></b></div>
+      <div class="kpi"><span>Broke</span><b id="kBroke" class="num rose"></b></div>
+    </div></div>
+    <div class="card"><h3>⚡ God powers<span class="sp"></span><span class="sub" style="text-transform:none;letter-spacing:0">hits next year</span></h3><div class="powers" id="powers"></div></div>
+  </section>
+
+  <section id="v-stats" hidden>
+    <div class="card"><h3>🧠 What predicts wealth?<span class="sp"></span><span class="sub" style="text-transform:none;letter-spacing:0">rank correlation</span></h3><div class="bars" id="corr"></div><p class="sub" style="margin:10px 0 0;line-height:1.45" id="corrNote"></p></div>
+    <div class="card"><h3>📈 Inequality over time</h3><canvas class="chart" id="cIneq"></canvas><div class="legend"><span><i style="background:var(--gold)"></i>Top 1% share</span><span><i style="background:var(--teal)"></i>Gini</span><span><i style="background:var(--rose)"></i>Broke %</span></div></div>
+    <div class="card"><h3>📊 Wealth distribution</h3><canvas class="chart" id="cHist"></canvas></div>
+    <div class="card"><h3>🧪 Your experiments</h3><div id="expList"></div></div>
+  </section>
+
+  <section id="v-rich" hidden>
+    <div class="card"><h3>👑 Richest people alive<span class="sp"></span><span class="sub" id="richNote" style="text-transform:none;letter-spacing:0"></span></h3><div id="richList"></div></div>
+    <div class="card"><h3>🎯 Find someone</h3><div class="presets" id="finders"></div></div>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="card"><h3>🌍 World presets</h3><div class="presets" id="presets"></div></div>
+    <div class="card"><h3>🎛️ Laws of the universe</h3><div id="sliders"></div><button class="big go" data-act="apply" style="margin-top:12px">Create new world with these rules</button></div>
+    <div class="card"><h3>⚙️ Settings</h3><button class="big ghost" data-act="wipe">Clear experiments history</button></div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-act="tab" data-t="world" class="on"><span>🌍</span>World</button>
+  <button data-act="tab" data-t="stats"><span>📊</span>Stats</button>
+  <button data-act="tab" data-t="rich"><span>👑</span>Rich list</button>
+  <button data-act="tab" data-t="rules"><span>🎛️</span>Rules</button>
+</nav>
+<div id="toast"></div>
+<div id="modal"><div id="mBox"></div></div>
+
+<script>
+(()=>{
+'use strict';
+/* =====================================================================
+   10K LIVES — god-mode wealth simulator
+   Built to be extended. The pieces:
+   1. RULES   — sliders the player controls (add one = add an entry)
+   2. World   — typed arrays, one slot per person (add a trait = add an array)
+   3. SYSTEMS — run in order each year for every person (add a mechanic = add a system)
+   4. POWERS  — one-off god actions queued for next year
+   5. Views   — world swarm, stats, rich list, rules
+   ===================================================================== */
+const N=10000,START_AGE=18,YEARS=47,KEY='lives_v1';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
+function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function money(n){if(!isFinite(n))n=0;const a=Math.abs(n),s=n<0?'-':'';if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e4)return s+'$'+(a/1e3).toFixed(0)+'K';if(a>=1e3)return s+'$'+(a/1e3).toFixed(1)+'K';return s+'$'+Math.round(a)}
+const pct=x=>(x*100).toFixed(1)+'%';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function loadJ(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function saveJ(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2200)}
+function buzz(k){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h)h.postMessage(k||'light');else if(navigator.vibrate)navigator.vibrate(8)}catch(e){}}
+
+/* ---------- 1. RULES ---------- */
+const RULES=[
+ {id:'luck',e:'🍀',n:'Lucky breaks',d:'How often opportunities land on people'},
+ {id:'bad',e:'💥',n:'Misfortune',d:'Accidents, scams, divorces, lawsuits'},
+ {id:'talent',e:'🧠',n:'Talent matters',d:'How much skill decides if you seize a chance, and your pay'},
+ {id:'inherit',e:'🏰',n:'Born unequal',d:'How unequal starting wealth is'},
+ {id:'market',e:'📈',n:'Market returns',d:'How fast invested money grows'},
+ {id:'vol',e:'🎢',n:'Volatility',d:'How wild markets are for risk-takers'},
+ {id:'tax',e:'🏛️',n:'Wealth tax',d:'Taxes fortunes over $1M, paid out to everyone'}];
+const DEF={luck:50,bad:50,talent:50,inherit:50,market:50,vol:50,tax:0};
+const PRESETS=[
+ {n:'🌍 Real world-ish',d:'The default. Some luck, some talent, some inheritance.',r:DEF},
+ {n:'🏆 Pure meritocracy',d:'Everyone starts equal, little luck, talent rules.',r:{luck:15,bad:15,talent:100,inherit:0,market:50,vol:30,tax:0}},
+ {n:'🎰 Casino world',d:'Chaos. Massive luck both ways, wild markets.',r:{luck:100,bad:100,talent:30,inherit:50,market:60,vol:100,tax:0}},
+ {n:'👑 Feudal kingdom',d:'Your birth decides everything.',r:{luck:20,bad:40,talent:15,inherit:100,market:60,vol:30,tax:0}},
+ {n:'🇳🇴 Nordic model',d:'Heavy wealth tax redistributed to all.',r:{luck:50,bad:50,talent:50,inherit:40,market:50,vol:40,tax:70}},
+ {n:'⚖️ Total equality',d:'Equal start, no luck, no talent edge. Does it stay equal?',r:{luck:0,bad:0,talent:0,inherit:0,market:50,vol:50,tax:0}}];
+let P=Object.assign({rules:{...DEF},hist:[],speed:1,axis:'talent'},loadJ());P.rules=Object.assign({...DEF},P.rules);
+const K=()=>{const r=P.rules;return{pLuck:.12*r.luck/50,pBad:.09*r.bad/50,tw:r.talent/50,sigma:2.0*r.inherit/50,growth:.05*r.market/50,vol:.2*r.vol/50,tax:.06*r.tax/100}};
+
+/* ---------- names ---------- */
+const FIRST=['Alex','Sam','Jordan','Taylor','Casey','Riley','Morgan','Jamie','Charlie','Max','Ella','Mia','Noah','Leo','Ava','Zoe','Liam','Isla','Finn','Ruby','Kai','Amir','Priya','Chen','Yuki','Omar','Sofia','Mateo','Nia','Ivan','Lena','Theo','Grace','Owen','Freya','Hugo','Aisha','Ben','Chloe','Dev'];
+const LAST=['Smith','Jones','Patel','Garcia','Kim','Nguyen','Brown','Silva','Müller','Rossi','Cohen','Okafor','Tanaka','Murphy','Ali','Novak','Hughes','Walsh','Khan','Lopez','Evans','Baker','Price','Reid','Shaw','Wright','Hall','Wood','Cole','Ford'];
+
+/* ---------- 2. WORLD ---------- */
+let W=null;
+function newWorld(){
+ const k=K(),w={year:0,k,rules:{...P.rules},
+  talent:new Float32Array(N),work:new Float32Array(N),risk:new Float32Array(N),born:new Float64Array(N),wealth:new Float64Array(N),
+  lucky:new Uint16Array(N),missed:new Uint16Array(N),bad:new Uint16Array(N),f:new Uint8Array(N),l:new Uint8Array(N),
+  ev:Array.from({length:N},()=>[]),order:new Uint32Array(N),rankOf:new Uint32Array(N),traitRank:{},
+  hist:{gini:[],top1:[],broke:[],median:[],richest:[]},news:[],queued:{},market:[]};
+ for(let i=0;i<N;i++){
+  w.talent[i]=clamp(.6+.13*randn(),0,1);w.work[i]=clamp(.5+.2*randn(),0,1);w.risk[i]=Math.random();
+  w.born[i]=w.wealth[i]=Math.max(0,Math.exp(Math.log(8000)+k.sigma*randn()));
+  w.f[i]=Math.floor(Math.random()*FIRST.length);w.l[i]=Math.floor(Math.random()*LAST.length);w.order[i]=i}
+ for(const t of['talent','work','risk','born'])w.traitRank[t]=ranks(w[t]);
+ W=w;sortWorld();snapshot();
+}
+function ranks(arr){const idx=Array.from({length:N},(_,i)=>i).sort((a,b)=>arr[a]-arr[b]);const r=new Float32Array(N);idx.forEach((v,i)=>{r[v]=i});return r}
+function sortWorld(){const w=W,o=Array.from(w.order).sort((a,b)=>w.wealth[b]-w.wealth[a]);o.forEach((v,i)=>{w.order[i]=v;w.rankOf[v]=i})}
+const nameOf=i=>FIRST[W.f[i]]+' '+LAST[W.l[i]];
+const pctile=(t,i)=>W.traitRank[t][i]/(N-1);
+
+/* ---------- 3. SYSTEMS (run per person, in order, each year) ---------- */
+const SYSTEMS=[
+ // Work: salary minus cost of living. Talent and graft raise pay.
+ {id:'income',run(w,i,c){const pay=30000*Math.exp((w.talent[i]-.6)*2.2*c.k.tw+(w.work[i]-.5)*1.2+randn()*.15)*c.payMult;w.wealth[i]+=pay-24000}},
+ // Investing: risk-takers put more in and swing harder.
+ {id:'invest',run(w,i,c){const v=w.wealth[i];if(v<=0)return;const exp=v*(.25+.75*w.risk[i]);w.wealth[i]+=exp*(c.mkt*(.5+w.risk[i])+c.k.vol*w.risk[i]*randn()*1.4)}},
+ // Luck: opportunities appear at random; talent decides if you seize them.
+ {id:'luck',run(w,i,c){if(Math.random()<c.k.pLuck*(.5+w.risk[i])){const seize=Math.pow(w.talent[i],.2+c.k.tw*1.2);if(Math.random()<seize){const g=Math.max(0,w.wealth[i])*rnd(.5,1.1)+25000*w.talent[i];w.wealth[i]+=g;w.lucky[i]++;w.ev[i].push([w.year,1,g])}else{w.missed[i]++;w.ev[i].push([w.year,2,0])}}}},
+ // Misfortune: random disasters cost a chunk of everything.
+ {id:'bad',run(w,i,c){if(Math.random()<c.k.pBad*(.6+w.risk[i]*.8)*c.badMult){const v=Math.max(0,w.wealth[i]),loss=v*rnd(.3,.6)+5000;w.wealth[i]-=loss;w.bad[i]++;w.ev[i].push([w.year,3,loss])}}},
+ // Floor: no debt (yet). Going under is recorded once.
+ {id:'floor',run(w,i){if(w.wealth[i]<0){if(w.wealth[i]<-1000&&(!w.ev[i].length||w.ev[i][w.ev[i].length-1][1]!==7))w.ev[i].push([w.year,7,0]);w.wealth[i]=0}}}];
+// world-level systems run before/after the people loop
+function yearPre(w){const c={k:w.k,payMult:1,badMult:1,mkt:w.k.growth+randn()*.06},q=w.queued;
+ if(q.crash){c.mkt-=.45;news('📉 Market crash')}if(q.boom){c.mkt+=.35;news('📈 Mega boom')}if(q.plague){c.badMult=3;c.payMult=.75;news('🦠 Pandemic')}
+ w.market.push(c.mkt);return c}
+function yearPost(w){const q=w.queued,y=w.year;
+ if(q.lottery){for(let j=0;j<10;j++){const i=Math.floor(Math.random()*N),g=1e7;w.wealth[i]+=g;w.ev[i].push([y,4,g])}news('🎟️ Lottery: 10 random winners')}
+ if(q.bless){sortWorld();for(let j=Math.floor(N*.9);j<N;j++){const i=w.order[j],g=50000;w.wealth[i]+=g;w.ev[i].push([y,5,g])}news('😇 Bottom 10% blessed')}
+ if(q.smite){sortWorld();for(let j=0;j<N*.01;j++){const i=w.order[j],l=w.wealth[i]*.5;w.wealth[i]-=l;w.ev[i].push([y,6,l])}news('⚡ Top 1% smitten')}
+ if(w.k.tax>0){let pool=0;for(let i=0;i<N;i++){if(w.wealth[i]>1e6){const t=(w.wealth[i]-1e6)*w.k.tax;w.wealth[i]-=t;pool+=t}}const share=pool/N;for(let i=0;i<N;i++)w.wealth[i]+=share}
+ w.queued={}}
+function news(t){W.news.push([W.year,t])}
+function stepYear(){const w=W;if(w.year>=YEARS)return;const c=yearPre(w);for(let i=0;i<N;i++)for(const s of SYSTEMS)s.run(w,i,c);yearPost(w);w.year++;sortWorld();snapshot();if(w.year>=YEARS)endRun()}
+
+/* ---------- stats ---------- */
+function snapshot(){const w=W,v=Array.from(w.wealth).sort((a,b)=>a-b);let tot=0,wsum=0;for(let i=0;i<N;i++){tot+=v[i];wsum+=(i+1)*v[i]}
+ const gini=tot>0?(2*wsum)/(N*tot)-(N+1)/N:0;let top=0;for(let i=Math.floor(N*.99);i<N;i++)top+=v[i];let broke=0;for(let i=0;i<N;i++)if(v[i]<1000)broke++;
+ const h=w.hist;h.gini.push(gini);h.top1.push(tot>0?top/tot:0);h.broke.push(broke/N);h.median.push(v[N>>1]);h.richest.push(v[N-1]);w.total=tot}
+function corr(){const w=W,wr=new Float32Array(N);for(let i=0;i<N;i++)wr[i]=N-1-w.rankOf[i];
+ const lr=ranks(Float32Array.from(w.lucky)),br=ranks(Float32Array.from(w.bad));
+ const f=a=>{let sa=0,sb=0,sab=0,saa=0,sbb=0;for(let i=0;i<N;i++){const x=a[i],y=wr[i];sa+=x;sb+=y;sab+=x*y;saa+=x*x;sbb+=y*y}const cv=sab/N-(sa/N)*(sb/N),va=saa/N-(sa/N)**2,vb=sbb/N-(sb/N)**2;return va>0&&vb>0?cv/Math.sqrt(va*vb):0};
+ return[['🍀 Lucky breaks',f(lr)],['🏰 Born wealth',f(w.traitRank.born)],['🧠 Talent',f(w.traitRank.talent)],['💪 Work ethic',f(w.traitRank.work)],['🎲 Risk appetite',f(w.traitRank.risk)],['💥 Misfortune',f(br)]]}
+
+/* ---------- 4. POWERS ---------- */
+const POWERS=[{id:'crash',e:'📉',n:'Crash'},{id:'boom',e:'📈',n:'Boom'},{id:'plague',e:'🦠',n:'Pandemic'},{id:'lottery',e:'🎟️',n:'Lottery'},{id:'bless',e:'😇',n:'Bless poor'},{id:'smite',e:'⚡',n:'Smite rich'}];
+
+/* ---------- run control ---------- */
+let playing=false,acc=0,last=0,tab='world',sel=-1;
+const SPEEDS=[.5,1,2,5,15];
+function endRun(){playing=false;const w=W,cr=corr(),best=cr.slice(0,5).sort((a,b)=>b[1]-a[1])[0],r=w.order[0];
+ const top1=[];for(let j=0;j<N/100;j++)top1.push(w.order[j]);const bornRich=top1.filter(i=>pctile('born',i)>=.9).length/top1.length;
+ let mt=0;for(let i=1;i<N;i++)if(w.talent[i]>w.talent[mt])mt=i;
+ P.hist.unshift({t:Date.now(),rules:{...w.rules},gini:w.hist.gini.at(-1),top1:w.hist.top1.at(-1),rich:w.wealth[r],richTal:pctile('talent',r),best:best[0]});P.hist=P.hist.slice(0,20);saveJ();
+ buzz('success');renderAll();
+ modal(`<div style="font-size:52px">⚖️</div><h2>Who got rich?</h2><p>${YEARS} years later, everyone is ${START_AGE+YEARS}. Here's what your universe decided.</p>
+  <div class="ins">👑 The richest person, <b>${esc(nameOf(r))}</b>, ended with <b class="gold">${money(w.wealth[r])}</b>. Their talent was top <b>${Math.max(1,Math.round((1-pctile('talent',r))*100))}%</b>, they were born top <b>${Math.max(1,Math.round((1-pctile('born',r))*100))}%</b>, and caught <b>${w.lucky[r]}</b> lucky breaks.</div>
+  <div class="ins">🧠 The most talented person alive, ${esc(nameOf(mt))}, finished <b>#${(w.rankOf[mt]+1).toLocaleString('en-GB')}</b> of 10,000 with ${money(w.wealth[mt])}.</div>
+  <div class="ins">🏰 <b>${Math.round(bornRich*100)}%</b> of the top 1% were born into the top 10%.</div>
+  <div class="ins">🔍 Biggest predictor of wealth: <b class="teal">${best[0]}</b> (${best[1].toFixed(2)}).</div>
+  <div class="ins">📊 Top 1% own <b>${pct(w.hist.top1.at(-1))}</b> of everything. Gini ${w.hist.gini.at(-1).toFixed(2)}.</div>
+  <div class="row" style="gap:8px;margin-top:14px"><button class="big ghost" data-act="tabrules">Change rules</button><button class="big go" data-act="restart">Run again</button></div>`)}
+function restart(){closeModal();newWorld();sel=-1;playing=false;renderAll();buzz('light')}
+
+/* ---------- 5. VIEWS ---------- */
+const AX={2:'$100',3:'$1K',4:'$10K',5:'$100K',6:'$1M',7:'$10M',8:'$100M',9:'$1B',10:'$10B',11:'$100B',12:'$1T'};
+const AXES=[{id:'talent',n:'🧠 Talent'},{id:'work',n:'💪 Work ethic'},{id:'risk',n:'🎲 Risk'},{id:'born',n:'🏰 Born wealth'},{id:'lucky',n:'🍀 Luck'},{id:'rank',n:'🏁 Start rank'}];
+let px=null,py=null;
+function axisVal(i){const w=W;switch(P.axis){case'talent':return w.talent[i];case'work':return w.work[i];case'risk':return w.risk[i];case'born':return clamp((Math.log10(w.born[i]+1)-2)/5,0,1);case'lucky':return clamp((w.lucky[i]+(((i*2654435761)>>>0)%1000)/1000*.9)/10,0,1);default:return pctile('born',i)}}
+function drawWorld(){const cv=$('#world'),dpr=window.devicePixelRatio||1,Wd=cv.clientWidth,H=cv.clientHeight;if(!Wd)return;if(cv.width!==Math.round(Wd*dpr)){cv.width=Math.round(Wd*dpr);cv.height=Math.round(H*dpr)}
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,Wd,H);
+ const L=44,B=22,T=8,R=8,pw=Wd-L-R,ph=H-B-T,yMax=Math.max(7,Math.ceil(Math.log10(W.wealth[W.order[0]]+1)+.2)),yMin=2;
+ x.font='700 10px ui-rounded,-apple-system,sans-serif';x.fillStyle='#6b7699';x.strokeStyle='rgba(255,255,255,.06)';x.textAlign='right';x.textBaseline='middle';
+ for(let e=yMin;e<=yMax;e++){const yy=T+ph*(1-(e-yMin)/(yMax-yMin));x.beginPath();x.moveTo(L,yy+.5);x.lineTo(Wd-R,yy+.5);x.stroke();if((e-yMin)%(yMax-yMin>8?2:1)===0)x.fillText(AX[e]||money(10**e),L-6,yy)}
+ x.textAlign='center';x.textBaseline='alphabetic';x.fillText(AXES.find(a=>a.id===P.axis).n.replace(/^\S+ /,'')+' →',L+pw/2,H-4);x.textAlign='left';x.fillText('low',L,H-4);x.textAlign='right';x.fillText('high',Wd-R,H-4);
+ if(!px||px.length!==N){px=new Float32Array(N);py=new Float32Array(N);for(let i=0;i<N;i++){px[i]=axisVal(i);py[i]=Math.log10(W.wealth[i]+1)}}
+ const cols=['#5b6b9a','#f8717a','#4fd1c5','#f5c451'],s=1.7;
+ for(let i=0;i<N;i++){px[i]+=(axisVal(i)-px[i])*.18;py[i]+=(Math.log10(W.wealth[i]+1)-py[i])*.18}
+ for(let b=0;b<4;b++){x.fillStyle=cols[b];x.globalAlpha=b===0?.55:.95;for(let i=0;i<N;i++){const rk=W.rankOf[i],bk=W.wealth[i]<1000?1:rk<N*.01?3:rk<N*.1?2:0;if(bk!==b)continue;const xx=L+px[i]*pw,yy=T+ph*(1-(clamp(py[i],yMin,yMax)-yMin)/(yMax-yMin));x.fillRect(xx-s/2,yy-s/2,s,s)}}
+ x.globalAlpha=1;
+ if(sel>=0){const xx=L+px[sel]*pw,yy=T+ph*(1-(clamp(py[sel],yMin,yMax)-yMin)/(yMax-yMin));x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(xx,yy,7,0,7);x.stroke();x.lineWidth=1}
+ drawWorld.geom={L,T,pw,ph,yMin,yMax}}
+function pickDot(cx,cy){const g=drawWorld.geom;if(!g)return-1;let bi=-1,bd=24*24;for(let i=0;i<N;i++){const xx=g.L+px[i]*g.pw,yy=g.T+g.ph*(1-(clamp(py[i],g.yMin,g.yMax)-g.yMin)/(g.yMax-g.yMin)),d=(xx-cx)**2+(yy-cy)**2;if(d<bd||(d===bd&&W.rankOf[i]<W.rankOf[bi])){bd=d;bi=i}}return bi}
+function renderTop(){const w=W;$('#yearT').textContent=`Year ${w.year} of ${YEARS}`;$('#ageT').textContent=`Everyone is ${START_AGE+w.year} · ${w.news.length?w.news.at(-1)[1]:'10,000 lives in motion'}`;$('#progB').style.width=(w.year/YEARS*100)+'%';$('#playBtn').textContent=playing?'❚❚':w.year>=YEARS?'✓':'▶';$('#speedBtn').textContent=P.speed+'×'}
+function renderWorld(){const w=W,h=w.hist;$('#kRich').textContent=money(h.richest.at(-1));$('#kMed').textContent=money(h.median.at(-1));$('#kTop').textContent=pct(h.top1.at(-1));$('#kBroke').textContent=pct(h.broke.at(-1));
+ $('#axisSel').innerHTML=AXES.map(a=>`<button class="chip ${a.id===P.axis?'on':''}" data-act="axis" data-id="${a.id}">${a.n}</button>`).join('');
+ $('#powers').innerHTML=POWERS.map(p=>`<button class="pw ${w.queued[p.id]?'q':''}" data-act="power" data-id="${p.id}" ${w.year>=YEARS?'disabled':''}><span class="e">${p.e}</span><b>${p.n}</b></button>`).join('')}
+function lineChart(cv,series,cols,maxV){const dpr=window.devicePixelRatio||1,Wd=cv.clientWidth,H=cv.clientHeight;if(!Wd)return;cv.width=Wd*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const L=30,B=18,T=6,pw=Wd-L-6,ph=H-B-T;x.font='700 10px ui-rounded,-apple-system,sans-serif';x.fillStyle='#6b7699';x.strokeStyle='rgba(255,255,255,.06)';x.textAlign='right';x.textBaseline='middle';
+ for(let i=0;i<=4;i++){const yy=T+ph*(1-i/4);x.beginPath();x.moveTo(L,yy+.5);x.lineTo(Wd,yy+.5);x.stroke();x.fillText(Math.round(maxV*i/4*100)+'%',L-4,yy)}
+ x.textAlign='center';x.textBaseline='alphabetic';for(let yv=0;yv<=YEARS;yv+=10)x.fillText('y'+yv,L+pw*yv/YEARS,H-3);
+ series.forEach((s,k)=>{x.strokeStyle=cols[k];x.lineWidth=2.2;x.beginPath();s.forEach((v,i)=>{const xx=L+pw*i/YEARS,yy=T+ph*(1-clamp(v/maxV,0,1));i?x.lineTo(xx,yy):x.moveTo(xx,yy)});x.stroke()})}
+function histChart(cv){const dpr=window.devicePixelRatio||1,Wd=cv.clientWidth,H=cv.clientHeight;if(!Wd)return;cv.width=Wd*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+ const lo=2,hi=Math.max(8,Math.ceil(Math.log10(W.hist.richest.at(-1)+1))),nb=32,bins=new Array(nb).fill(0),broke=W.hist.broke.at(-1)*N;
+ for(let i=0;i<N;i++){const v=W.wealth[i];if(v<1000)continue;const b=clamp(Math.floor((Math.log10(v)-lo)/(hi-lo)*nb),0,nb-1);bins[b]++}
+ const mx=Math.max(1,...bins,broke),B=18,ph=H-B-4,bw=(Wd-8)/(nb+1);
+ x.fillStyle='#f8717a';const bh0=broke/mx*ph;x.fillRect(4,H-B-bh0,bw-2,bh0);
+ bins.forEach((c,b)=>{const bh=c/mx*ph,e=lo+(b+.5)/nb*(hi-lo);x.fillStyle=e>=6.5?'#f5c451':e>=5?'#4fd1c5':'#5b6b9a';x.fillRect(4+(b+1)*bw,H-B-bh,bw-2,bh)});
+ x.font='700 10px ui-rounded,-apple-system,sans-serif';x.fillStyle='#6b7699';x.textAlign='center';x.fillText('broke',4+bw/2,H-4);for(let e=Math.ceil(lo+1);e<=hi;e+=2)x.fillText(money(10**e),4+((e-lo)/(hi-lo)*nb+1)*bw,H-4)}
+function renderStats(){const cr=corr();$('#corr').innerHTML=cr.map(([n,v])=>`<div class="br"><span>${n}</span><div class="t"><i style="left:${v>=0?50:50+v*50}%;width:${Math.abs(v)*50}%;background:${v>=0?'var(--teal)':'var(--rose)'}"></i><i style="left:50%;width:1px;background:rgba(255,255,255,.25)"></i></div><span class="v num ${v>=0?'teal':'rose'}">${v>=0?'+':''}${v.toFixed(2)}</span></div>`).join('');
+ const best=cr.slice(0,5).sort((a,b)=>b[1]-a[1])[0];$('#corrNote').innerHTML=W.year?`Right now <b>${best[0]}</b> explains wealth best. +1 means it perfectly predicts who's rich, 0 means it doesn't matter at all.`:'Press play to see what decides who gets rich.';
+ const h=W.hist;lineChart($('#cIneq'),[h.top1,h.gini,h.broke],['#f5c451','#4fd1c5','#f8717a'],1);histChart($('#cHist'));
+ $('#expList').innerHTML=P.hist.length?P.hist.map(e=>`<div class="exp"><span><b>${RULES.map(r=>r.e+e.rules[r.id]).join(' ')}</b><br><span class="sub">Top predictor: ${e.best} · richest talent top ${Math.max(1,Math.round((1-e.richTal)*100))}%</span></span><span class="num gold">${pct(e.top1)}</span><span class="num teal">${e.gini.toFixed(2)}</span></div>`).join('')+'<p class="sub" style="margin:8px 0 0">Columns: top 1% share, Gini</p>':'<p class="sub" style="margin:0">Finish a run and it gets logged here so you can compare universes.</p>'}
+function renderRich(){const w=W;$('#richNote').textContent=`age ${START_AGE+w.year}`;
+ $('#richList').innerHTML=Array.from(w.order.slice(0,25)).map((i,r)=>`<button class="rich" data-act="person" data-i="${i}"><span class="rk">${['🥇','🥈','🥉'][r]||r+1}</span><div class="av">${['👩','👨','🧑'][i%3]}</div><div class="grow"><b>${esc(nameOf(i))}</b><div class="mini"><span>🧠 top ${Math.max(1,Math.round((1-pctile('talent',i))*100))}%</span><span>🏰 ${money(w.born[i])}</span><span>🍀 ${w.lucky[i]}</span></div></div><b class="num gold">${money(w.wealth[i])}</b></button>`).join('');
+ $('#finders').innerHTML=[['talent','🧠 Most talented'],['poorborn','🏚️ Richest born poor'],['unlucky','💥 Unluckiest'],['fall','📉 Biggest fall'],['median','😐 Mr Average'],['random','🎲 Random life']].map(([k,n])=>`<button class="pre" data-act="find" data-k="${k}"><b>${n}</b></button>`).join('')}
+function renderRules(){
+ $('#presets').innerHTML=PRESETS.map((p,i)=>`<button class="pre" data-act="preset" data-i="${i}"><b>${p.n}</b><small>${p.d}</small></button>`).join('');
+ $('#sliders').innerHTML=RULES.map(r=>`<div class="sl"><div class="top"><span>${r.e}</span><b>${r.n}</b><span class="val num" id="sv-${r.id}">${P.rules[r.id]}</span></div><input type="range" min="0" max="100" value="${P.rules[r.id]}" data-r="${r.id}"><div class="sub">${r.d}</div></div>`).join('')}
+function renderAll(){renderTop();if(tab==='world')renderWorld();else if(tab==='stats')renderStats();else if(tab==='rich')renderRich();else renderRules();
+ ['world','stats','rich','rules'].forEach(t=>$('#v-'+t).hidden=t!==tab);$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+
+/* ---------- life story ---------- */
+const EV={1:['🍀','Spotted an opportunity and nailed it','gold'],2:['🙈','Got a lucky break but fumbled it','dim'],3:['💥','Disaster struck','rose'],4:['🎟️','Won the lottery','gold'],5:['😇','Blessed by god','teal'],6:['⚡','Smitten by god','rose'],7:['🪦','Went broke','rose']};
+function story(i){sel=i;const w=W,e=w.ev[i],rk=w.rankOf[i];
+ const verdict=pctile('born',i)>.9&&pctile('talent',i)<.5?'Born rich, average talent. The family money did the heavy lifting.':w.lucky[i]>=5&&pctile('talent',i)>.6?'Talented and lucky. The classic combo.':w.lucky[i]>=5?'Not the sharpest, but luck kept knocking.':pctile('talent',i)>.9&&rk>N*.5?'Top talent, bottom half. Life just didn\'t deal the cards.':w.bad[i]>=4?'Kept getting knocked down.':rk<N*.01?'Made it to the top 1%.':'A pretty normal life.';
+ const tr=(n,p)=>`<div class="trait"><span>${n}</span><div class="t"><i style="width:${Math.round(p*100)}%"></i></div><span class="num">top ${Math.max(1,Math.round((1-p)*100))}%</span></div>`;
+ const crashes=w.news.filter(n=>n[1].startsWith('📉')||n[1].startsWith('🦠')||n[1].startsWith('📈'));
+ const items=[...e.map(x=>({y:x[0],e:EV[x[1]][0],t:EV[x[1]][1],c:EV[x[1]][2],a:x[2]?(x[1]===3||x[1]===6?'−':'+')+money(x[2]):''})),...crashes.map(n=>({y:n[0],e:n[1].split(' ')[0],t:n[1].slice(n[1].indexOf(' ')+1)+' (everyone)',c:'dim',a:''}))].sort((a,b)=>a.y-b.y);
+ modal(`<div class="row"><div class="av" style="width:54px;height:54px;font-size:30px">${['👩','👨','🧑'][i%3]}</div><div class="grow"><h2>${esc(nameOf(i))}</h2><div class="sub">Age ${START_AGE+w.year} · rank #${(rk+1).toLocaleString('en-GB')} of 10,000</div></div></div>
+  <div class="kpis" style="margin:14px 0"><div class="kpi"><span>Born with</span><b class="num">${money(w.born[i])}</b></div><div class="kpi"><span>Worth now</span><b class="num gold">${money(w.wealth[i])}</b></div></div>
+  ${tr('🧠 Talent',pctile('talent',i))}${tr('💪 Work ethic',pctile('work',i))}${tr('🎲 Risk',pctile('risk',i))}${tr('🏰 Born wealth',pctile('born',i))}
+  <div class="ins">${verdict}<br><span class="sub">🍀 ${w.lucky[i]} breaks seized · 🙈 ${w.missed[i]} fumbled · 💥 ${w.bad[i]} disasters</span></div>
+  <h3 style="margin-top:14px">Life story</h3><div class="tl">${items.length?items.map(x=>`<div class="ev"><span class="y num">${START_AGE+x.y}y</span><span>${x.e}</span><span>${x.t}</span><b class="num ${x.c}">${x.a}</b></div>`).join(''):'<p class="sub">Nothing notable happened. Yet.</p>'}</div>
+  <button class="big ghost" data-act="close">Close</button>`);buzz('light')}
+function find(k){const w=W;let best=-1,score=-Infinity;for(let i=0;i<N;i++){let s;switch(k){case'talent':s=w.talent[i];break;case'poorborn':s=pctile('born',i)<.2?w.wealth[i]:-1;break;case'unlucky':s=w.bad[i]*1e6-w.rankOf[i];break;case'fall':s=w.born[i]-w.wealth[i];break;case'median':s=-Math.abs(w.rankOf[i]-N/2);break;default:s=Math.random()}if(s>score){score=s;best=i}}story(best)}
+
+/* ---------- modal ---------- */
+function modal(h){$('#mBox').innerHTML=h;$('#modal').classList.add('on');$('#mBox').scrollTop=0}
+function closeModal(){$('#modal').classList.remove('on')}
+
+/* ---------- input ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const d=b.dataset;
+ switch(d.act){
+  case'tab':tab=d.t;scrollTo(0,0);renderAll();buzz('light');break;
+  case'tabrules':closeModal();tab='rules';renderAll();break;
+  case'play':if(W.year>=YEARS){restart();break}playing=!playing;last=performance.now();acc=0;renderTop();buzz('light');break;
+  case'speed':{const i=SPEEDS.indexOf(P.speed);P.speed=SPEEDS[(i+1)%SPEEDS.length];saveJ();renderTop();break}
+  case'restart':restart();toast('🌍 New world, same rules');break;
+  case'axis':P.axis=d.id;saveJ();renderWorld();break;
+  case'power':W.queued[d.id]=!W.queued[d.id];buzz('heavy');toast(W.queued[d.id]?`${POWERS.find(p=>p.id===d.id).e} Queued for next year`:'Cancelled');renderWorld();break;
+  case'person':story(+d.i);break;
+  case'find':find(d.k);break;
+  case'preset':{const p=PRESETS[+d.i];P.rules={...p.r};saveJ();renderRules();toast(p.n+' loaded. Hit create to start');break}
+  case'apply':saveJ();tab='world';restart();toast('🌍 New universe created');break;
+  case'wipe':P.hist=[];saveJ();renderAll();toast('History cleared');break;
+  case'close':closeModal();break;
+ }});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('input',e=>{const r=e.target.dataset&&e.target.dataset.r;if(!r)return;P.rules[r]=+e.target.value;$('#sv-'+r).textContent=e.target.value;saveJ()});
+$('#world').addEventListener('click',e=>{const rc=e.target.getBoundingClientRect(),i=pickDot(e.clientX-rc.left,e.clientY-rc.top);if(i>=0)story(i)});
+
+/* ---------- loop ---------- */
+function frame(t){if(playing&&W.year<YEARS){acc+=(t-last)/1000*P.speed;if(acc>=1){acc=Math.min(acc-1,1);stepYear();renderAll()}}last=t;if(tab==='world')drawWorld();requestAnimationFrame(frame)}
+newWorld();renderAll();requestAnimationFrame(t=>{last=t;frame(t)});
+addEventListener('resize',()=>renderAll());
+window.LV={get W(){return W},get P(){return P},stepYear,restart,corr,story,find,SYSTEMS,RULES,renderAll,setTab:t=>{tab=t;renderAll()}};
+})();
+</script>
+</body>
+</html>
