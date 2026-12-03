@@ -201,6 +201,35 @@ main{padding:12px 14px}
 .steps li{background:var(--card2);border-radius:12px;padding:10px 12px;font-weight:700}
 .timer{height:5px;margin:-6px 0 12px}
 .timer i{background:var(--y)}
+#gev{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:12px;font-weight:800;background:linear-gradient(90deg,rgba(255,216,77,.2),rgba(255,138,61,.1));border-bottom:1px solid var(--line)}
+#gev.badev{background:linear-gradient(90deg,rgba(255,61,110,.22),rgba(155,92,255,.12))}
+.mis{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.mis:last-child{border:0}
+.mis .e{font-size:24px;width:32px;text-align:center}
+.mis .bar{height:6px;margin:6px 0 3px}.mis .bar i{background:linear-gradient(90deg,var(--g),var(--c))}
+.mis.done{opacity:.55}
+.rew{font-weight:900;color:var(--g);font-size:13px;white-space:nowrap}
+.wheelBox{position:relative;width:264px;height:264px;margin:8px auto 16px}
+#wheel{width:100%;height:100%;border-radius:50%;position:relative;transition:transform 3.6s cubic-bezier(.12,.8,.18,1);box-shadow:0 0 0 6px rgba(255,255,255,.08),0 0 44px rgba(155,92,255,.45)}
+#wheel span{position:absolute;left:50%;top:50%;font-size:24px;transform-origin:0 0;line-height:1}
+.wheelPin{position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-size:28px;z-index:2;filter:drop-shadow(0 2px 4px #000)}
+.wheelHub{position:absolute;inset:39%;border-radius:50%;background:#11111c;display:grid;place-items:center;font-size:26px;box-shadow:0 0 0 3px rgba(255,255,255,.12);z-index:1}
+.lb{display:flex;align-items:center;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}
+.lb .rk{width:28px;font-weight:900;color:var(--dim);text-align:center}
+.lb.me{background:rgba(43,255,136,.1);border-radius:10px}
+.lev{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.pill2.long{color:var(--g)}.pill2.short{color:var(--r)}
+.levline{font-size:12px;margin-top:10px;color:var(--dim)}
+#nwChart{width:100%;height:120px;display:block}
+.act.on{border-color:var(--y);box-shadow:0 0 0 1px var(--y),0 0 18px rgba(255,216,77,.25)}
+.act.owned{opacity:.6}.act.owned .c{color:var(--g)}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin-top:12px;width:100%;text-align:left}
+.toggle.on{border-color:var(--p);background:rgba(155,92,255,.15)}
+.sw{width:44px;height:26px;border-radius:13px;background:#3a3a4a;position:relative;flex:none;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on .sw{background:var(--p)}.toggle.on .sw::after{left:21px}
+#nav button{font-size:10px}
 @media (prefers-reduced-motion:reduce){#rug,.hot .bar{animation:none}}
 </style>
 </head>
@@ -218,6 +247,7 @@ main{padding:12px 14px}
   <div id="meta"></div>
 </header>
 <div id="tape"><div id="tapeIn"></div></div>
+<div id="gev" hidden></div>
 
 <main>
   <!-- COINS -->
@@ -234,6 +264,7 @@ main{padding:12px 14px}
         <div class="grid8" id="emoGrid"></div>
         <h3 class="sect">Seed liquidity</h3>
         <div class="grid3" id="seedGrid"></div>
+        <button class="toggle" data-act="bundle" id="bundleT"><span><b>🕵️ Bundle wallets</b><div class="sub">Snipe +50% of the seed into hidden wallets at launch. Bigger dev bag and a pumped chart, but sleuths can spot it.</div></span><i class="sw"></i></button>
         <p class="sub" id="launchHint" style="margin:12px 0;line-height:1.45"></p>
         <button class="big go" data-act="launch" id="launchBtn">🚀 DEPLOY</button>
       </div>
@@ -263,7 +294,10 @@ main{padding:12px 14px}
         <button class="act" data-act="partner" id="bPartner"><span class="e">🤝</span><span class="n">Fake partnership</span><span class="c"></span><i class="cd"></i></button>
         <button class="act" data-act="pump" id="bPump"><span class="e">🟢</span><span class="n">Pump it yourself</span><span class="c"></span></button>
         <button class="act redish" data-act="dump" id="bDump"><span class="e">🔴</span><span class="n">Soft rug (sell dev bag)</span><span class="c"></span></button>
+        <button class="act redish" data-act="honey" id="bHoney"><span class="e">🍯</span><span class="n">Honeypot</span><span class="c"></span></button>
+        <button class="act" data-act="auto" id="bAuto"><span class="e">🎯</span><span class="n">Auto-rug</span><span class="c"></span></button>
       </div></div>
+      <div class="card"><h3>🧾 Credibility<span class="sp"></span><span class="sub" style="text-transform:none;letter-spacing:0">one-time per coin</span></h3><div class="acts" id="credGrid"></div></div>
       <div class="card"><h3>💬 Live chat<span class="sp"></span><span id="chatN" class="sub"></span></h3><div id="feed"></div></div>
     </div>
   </section>
@@ -272,6 +306,14 @@ main{padding:12px 14px}
   <section id="v-market" hidden>
     <div class="card"><h3>🎒 Your bags</h3><div id="mSum" class="sub"></div></div>
     <div class="card"><h3>🔥 Trending<span class="sp"></span><span class="sub" style="text-transform:none;letter-spacing:0">other devs' coins. they rug too.</span></h3><div id="mList"></div></div>
+  </section>
+
+  <!-- JOBS -->
+  <section id="v-jobs" hidden>
+    <div class="card"><h3>🎯 Missions<span class="sp"></span><button class="pill" data-act="reroll" id="rerollBtn">🎲 Reroll</button></h3><div id="misList"></div></div>
+    <div class="card" style="text-align:center"><h3>🎡 Lucky wheel<span class="sp"></span><span class="sub" style="text-transform:none;letter-spacing:0">free spin every 8 min</span></h3>
+      <div class="wheelBox"><div class="wheelPin">🔻</div><div id="wheel"></div><div class="wheelHub">🎰</div></div>
+      <button class="big go" data-act="spin" id="spinBtn">SPIN</button></div>
   </section>
 
   <!-- SHOP -->
@@ -290,6 +332,7 @@ main{padding:12px 14px}
 <nav id="nav">
   <button data-act="tab" data-t="coins" class="on"><span>🪙</span>Coins</button>
   <button data-act="tab" data-t="market"><span>📊</span>Market</button>
+  <button data-act="tab" data-t="jobs"><span>🎯</span>Jobs<i class="dot" id="jobDot" hidden></i></button>
   <button data-act="tab" data-t="shop"><span>🛒</span>Shop</button>
   <button data-act="tab" data-t="empire"><span>👑</span>Empire<i class="dot" id="achDot" hidden></i></button>
 </nav>
@@ -346,11 +389,39 @@ const TITLES=[[0,'Broke degen'],[3000,'Pump.fun scrub'],[20000,'Telegram rat'],[
 const MILES=[[30000,'King of the Hill','koth'],[69000,'Raydium migration','ray'],[1e6,'Exchange offer','cex'],[2.5e7,'Tier-1 offer','bin']];
 const UPS=[
  {id:'bots',e:'🤖',n:'Shill bot army',d:'Passive hype on every coin',cost:[500,4000,25000,150000,900000]},
+ {id:'intern',e:'🧑‍💼',n:'Marketing intern',d:'Auto-runs your cheapest ads on every coin',cost:[2500,20000,150000,1e6]},
  {id:'meme',e:'🎨',n:'Meme studio',d:'+15% hype from ads per level',cost:[800,6000,40000,250000]},
  {id:'lawyer',e:'⚖️',n:'Lawyers on retainer',d:'Heat cools 50% faster, raids easier',cost:[1500,12000,80000,500000]},
  {id:'mixer',e:'🌀',n:'Coin mixer',d:'−15% heat and infamy from rugs',cost:[3000,20000,150000,1e6]},
  {id:'slots',e:'🎰',n:'Extra coin slot',d:'Run more scams at once',cost:[30000,750000]},
  {id:'offshore',e:'🏦',n:'Offshore account',d:'Keep 10% of cash per level if busted',cost:[15000,200000,2e6]}];
+const GEV=[
+ {id:'bull',e:'🐂',n:'Bull run',d:'Buyers ×1.5 everywhere',t:100},
+ {id:'bear',e:'🐻',n:'Bear market',d:'Buyers ×0.6, panic selling',t:90,bad:1},
+ {id:'hack',e:'🏴‍☠️',n:'Exchange hack',d:'Everyone is scared. Trust −20',t:60,bad:1},
+ {id:'reg',e:'🏖️',n:'Regulators on holiday',d:'Heat cools 3× faster',t:90},
+ {id:'crack',e:'⚖️',n:'SEC crackdown',d:'Rug heat ×1.5',t:90,bad:1},
+ {id:'mania',e:'🤪',n:'Memecoin mania',d:'Hype fades half as fast',t:100},
+ {id:'elon',e:'🐕',n:'Billionaire tweet spree',d:'Random hype spikes',t:80}];
+const CRED=[
+ {id:'site',e:'🌐',n:'Website',k:.02,min:150,trust:8},
+ {id:'wp',e:'📜',n:'AI whitepaper',k:.03,min:300,trust:10,hype:5},
+ {id:'cg',e:'🦎',n:'Tracker listing',k:.04,min:600,trust:5,hype:15},
+ {id:'audit',e:'🛡️',n:'Fake audit',k:.05,min:800,trust:18,heat:3},
+ {id:'doxx',e:'🪪',n:'Fake doxxed team',k:.06,min:1500,trust:25,heat:6},
+ {id:'cto',e:'🎭',n:'Fake "community takeover"',k:.03,min:500,trust:15,hype:10,note:'rug heat −20%'}];
+const PERKS=[
+ {id:'cash',e:'💵',n:'Trust fund',d:'+$5K starting cash per level (next run)',cost:6,max:5},
+ {id:'trust',e:'😇',n:'Baby face',d:'+10 starting trust on every coin',cost:10},
+ {id:'cool',e:'🧊',n:'Ice cold',d:'Heat cools 30% faster, forever',cost:15},
+ {id:'shred',e:'🗂️',n:'Paper shredder',d:'Raids need 5 fewer taps',cost:12},
+ {id:'intern',e:'🧑‍💼',n:'Nepo intern',d:'Start runs with a level 1 intern (next run)',cost:12},
+ {id:'slot',e:'🎰',n:'Born connected',d:'Start runs with a 2nd coin slot (next run)',cost:25}];
+const LORDS=[['Rugzilla',2.4e9],['0xExitScam',7e8],['LiquidityLarry',1.8e8],['The Anon Dev',5e7],['PumpDaddy',1.2e7],['Mr Honeypot',3e6],['CryptoKing99',8e5],['DevWalletDan',2e5],['SleepyWhale',4e4]];
+const WHEEL=[
+ {e:'💵',w:24,c:'#1f8a4c'},{e:'🤡',w:16,c:'#3b3b55'},{e:'🧊',w:14,c:'#1d5fa8'},{e:'💰',w:12,c:'#27b061'},
+ {e:'📣',w:12,c:'#c78a12'},{e:'👮',w:10,c:'#a8213f'},{e:'🕶️',w:8,c:'#6b34c9'},{e:'🎰',w:4,c:'#e0b100'}];
+const SPIN_MS=8*60*1000;
 const LIFE=[
  {id:'rolex',e:'⌚',n:'Rolex',cost:15000,d:'+5 starting trust. Looks legit.'},
  {id:'lambo',e:'🏎️',n:'Lambo',cost:300000,d:'+10% hype from ads'},
@@ -359,21 +430,24 @@ const LIFE=[
  {id:'yacht',e:'🛥️',n:'Superyacht',cost:150e6,d:'Whale buyers: +10% buy size'},
  {id:'island',e:'🏝️',n:'Private island',cost:1e9,d:'You won crypto. The ultimate flex.'}];
 const ACH={first:['🧶','Welcome to crypto','Pull your first rug'],speed:['⚡','Speedrun','Profitable rug inside 30s'],v100:['🏘️','Village destroyer','Rug 100+ holders at once'],v1000:['🌋','Mass extinction','Rug 1,000+ holders at once'],raydium:['🎓','Graduated','Migrate a coin to Raydium'],cex:['🏦','Listed','Get an exchange listing'],binance:['🟡','Tier 1','Get a tier-1 listing'],m1:['💰','Millionaire','$1M net worth'],b1:['🤑','Billionaire','$1B net worth'],escape:['🏃','Escape artist','Survive a raid'],rugged:['🤡','Exit liquidity','Get rugged by a rival'],moonbag:['🌕','Degen luck','10x a rival coin'],nan:['👵','Monster','Take your nan\'s savings'],snake:['🐍','Snake','Break a whale promise'],soft:['🩸','Slow bleed','Dump your whole dev bag'],rugs10:['🔁','Serial rugger','10 rugs in one run'],triple:['🎪','Ringmaster','Run 3 coins at once'],meta:['🌊','Trend surfer','Launch on the hot meta'],busted:['🚔','Orange jumpsuit','Get busted'],lambo:['🏎️','Vroom','Buy the Lambo'],island:['🏝️','Endgame','Buy a private island'],retire:['🌴','Retired','Retire to Dubai']};
+Object.assign(ACH,{liq:['💥','Liquidated','Get liquidated on leverage'],shortRug:['🩳','The big short','Short a coin that rugs'],honey:['🍯','Sticky fingers','Run a honeypot for 60s'],honeyCaught:['🐝','Stung','Get a honeypot exposed'],missions:['🎯','Contractor','Complete 10 missions'],wheel:['🎡','Spin doctor','Spin the lucky wheel'],jackpot:['🎰','Jackpot','Hit the wheel jackpot'],auto:['🤖','Autopilot','Auto-rug a coin'],offline:['😴','Passive income','Come back to offline gains'],top1:['🥇','Number one','Top the rug lord leaderboard'],cred:['🪪','Totally legit','Buy every credibility item on one coin'],bull:['🐂','Rode the bull','Rug during a bull run'],perk:['🧬','Legacy','Buy a legacy perk'],rapper:['🎤','Collab','Sign a rapper collab'],bundle:['🕵️','Insider','Launch with bundled wallets']});
 
 /* ---------- state ---------- */
 function loadJ(k){try{const r=localStorage.getItem(k);return r?JSON.parse(r):null}catch(e){return null}}
 function saveJ(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function freshL(){return{clout:0,runs:0,offshore:0,ach:{},mute:false,intro:false,bestPeak:0,seenAch:0}}
 let L=Object.assign(freshL(),loadJ(LKEY)||{});
+function normL(){if(typeof L.bank!=='number')L.bank=L.clout||0;L.perks=L.perks||{};L.spinAt=L.spinAt||0}normL();
+const perk=id=>(L.perks&&L.perks[id])||0;
 const saveL=()=>saveJ(LKEY,L);
-function base(){return{cash:1000,heat:0,infamy:0,rugs:0,earned:0,taken:0,peak:1000,victims:0,coins:[],active:-1,grave:[],up:{bots:0,meme:0,lawyer:0,mixer:0,slots:0,offshore:0},own:{},npc:[],pos:{},meta:{hot:'ai',cold:'dog',t:240},over:null,t:0}}
-function fresh(){const s=base();s.cash=1000+L.clout*250+(L.offshore||0);s.peak=s.cash;L.offshore=0;saveL();const m=pickMeta();s.meta={hot:m[0],cold:m[1],t:240};return s}
+function base(){return{cash:1000,heat:0,infamy:0,rugs:0,earned:0,taken:0,peak:1000,victims:0,coins:[],active:-1,grave:[],up:{bots:0,intern:0,meme:0,lawyer:0,mixer:0,slots:0,offshore:0},own:{},npc:[],pos:{},lev:{},mis:[],misDone:0,gev:null,gevT:300,nwHist:[],lastSeen:0,meta:{hot:'ai',cold:'dog',t:240},over:null,t:0}}
+function fresh(){const s=base();s.cash=1000+L.clout*250+(L.offshore||0)+5000*perk('cash');s.up.slots=perk('slot');s.up.intern=perk('intern');s.peak=s.cash;L.offshore=0;saveL();const m=pickMeta();s.meta={hot:m[0],cold:m[1],t:240};return s}
 function pickMeta(){const h=pick(NARR).id;let c;do{c=pick(NARR).id}while(c===h);return[h,c]}
 let S=loadJ(KEY);
 if(!S||S.over)S=fresh();else{const b=base();S=Object.assign(b,S);S.up=Object.assign(base().up,S.up)}
 const save=()=>saveJ(KEY,S);
-let choiceCD=0,tab='coins',openM=null,raid=null,curChoice=null,choices=[],mKind=null;
-const ui={emoji:'🐸',seed:100,narr:S.meta.hot};
+let OFF=false,offLog=null,toRug=[],spinning=false,wheelRot=0;let choiceCD=0,tab='coins',openM=null,raid=null,curChoice=null,choices=[],mKind=null;
+const ui={emoji:'🐸',seed:100,narr:S.meta.hot,bundle:false};
 
 /* ---------- helpers ---------- */
 const price=c=>c&&c.poolTok>0?c.poolUsd/c.poolTok:0;
@@ -384,7 +458,13 @@ const cur=()=>S.coins[S.active]||null;
 const narr=id=>NARR.find(n=>n.id===id)||NARR[0];
 const bump=(c,k,v)=>{c[k]=clamp(c[k]+v,0,100)};
 function posVal(){let v=0;for(const id in S.pos){const n=S.npc.find(x=>x.id===id);if(n&&!n.dead)v+=S.pos[id].tok*n.p}return v}
-const netWorth=()=>S.cash+S.coins.reduce((a,c)=>a+c.poolUsd,0)+posVal();
+function levVal(id){const l=S.lev[id],n=S.npc.find(x=>x.id===id);if(!l||!n)return 0;return Math.max(0,l.m*(1+l.s*l.x*(n.p/l.e-1)))}
+const levTot=()=>Object.keys(S.lev).reduce((a,id)=>a+levVal(id),0);
+const netWorth=()=>S.cash+S.coins.reduce((a,c)=>a+c.poolUsd,0)+posVal()+levTot();
+const gevOn=id=>!!(S.gev&&S.gev.id===id);
+const launchCost=s=>s+fee(s)+(ui.bundle?Math.round(s*.5):0);
+const credCost=(c,k)=>Math.round(Math.max(k.min,c.poolUsd*k.k));
+const credN=c=>c.cred?Object.keys(c.cred).length:0;
 function buyUsd(c,usd){const k=c.poolUsd*c.poolTok;c.poolUsd+=usd;const nt=k/c.poolUsd;const out=c.poolTok-nt;c.poolTok=nt;return out}
 function sellTok(c,tok){const k=c.poolUsd*c.poolTok;c.poolTok+=tok;const nu=k/c.poolTok;const out=c.poolUsd-nu;c.poolUsd=nu;return out}
 const estSell=(c,t)=>c.poolUsd-c.poolUsd*c.poolTok/(c.poolTok+t);
@@ -405,7 +485,7 @@ function npcChg(n){const h=n.hist;if(h.length<2)return 0;return(n.p/h[0]-1)*100}
 let actx=null;
 function audio(){if(L.mute)return null;try{if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==='suspended')actx.resume();return actx}catch(e){return null}}
 function tone(f,d,type,v,when,slide){const a=audio();if(!a)return;try{const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.06,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
-function sfx(k){switch(k){
+function sfx(k){if(OFF)return;switch(k){
  case'tap':tone(700,.04,'square',.015);break;
  case'ad':tone(260,.18,'sawtooth',.035,0,950);break;
  case'cash':tone(1318,.08,'square',.05);tone(1760,.3,'square',.05,.08);break;
@@ -416,12 +496,12 @@ function sfx(k){switch(k){
  case'whale':tone(90,.5,'sine',.14,0,200);tone(180,.4,'triangle',.05,.1,360);break;
  case'shred':tone(rnd(140,220),.05,'sawtooth',.04);break;
  case'launch':tone(200,.5,'sawtooth',.05,0,1400);tone(400,.4,'square',.03,.1,1800);break;}}
-function buzz(kind){try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h){h.postMessage(kind);return}if(navigator.vibrate)navigator.vibrate(kind==='heavy'?60:kind==='error'?[80,40,80]:kind==='success'?[20,30,20]:8)}catch(e){}}
+function buzz(kind){if(OFF)return;try{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.haptic;if(h){h.postMessage(kind);return}if(navigator.vibrate)navigator.vibrate(kind==='heavy'?60:kind==='error'?[80,40,80]:kind==='success'?[20,30,20]:8)}catch(e){}}
 
 /* ---------- fx ---------- */
-function toast(t){const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2300)}
-function floatTxt(t,col){const ch=$('#chartWrap');let r=ch.getBoundingClientRect();if(!r.width)r={left:innerWidth/2,top:innerHeight/2,width:0,height:0};const el=document.createElement('div');el.className='float';el.textContent=t;el.style.color=col||'var(--g)';el.style.left=(r.left+r.width/2+rnd(-40,40))+'px';el.style.top=(r.top+r.height/2+scrollY)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1250)}
-function moneyRain(n){const cv=$('#fx'),x=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.display='block';const ps=Array.from({length:n||55},()=>({x:Math.random()*W,y:-30-Math.random()*H*.7,v:rnd(3,7.5),r:rnd(0,6.28),vr:rnd(-.12,.12),e:pick(['💵','💰','🪙','💸','💵']),s:rnd(20,36)}));const t0=performance.now();(function f(t){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);for(const p of ps){p.y+=p.v;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px sans-serif';x.fillText(p.e,-p.s/2,p.s/2);x.restore()}if(t-t0<2800)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);cv.style.display='none'}})(t0)}
+function toast(t){if(OFF)return;const el=$('#toast');el.innerHTML=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2300)}
+function floatTxt(t,col){if(OFF)return;const ch=$('#chartWrap');let r=ch.getBoundingClientRect();if(!r.width)r={left:innerWidth/2,top:innerHeight/2,width:0,height:0};const el=document.createElement('div');el.className='float';el.textContent=t;el.style.color=col||'var(--g)';el.style.left=(r.left+r.width/2+rnd(-40,40))+'px';el.style.top=(r.top+r.height/2+scrollY)+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1250)}
+function moneyRain(n){if(OFF)return;const cv=$('#fx'),x=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.display='block';const ps=Array.from({length:n||55},()=>({x:Math.random()*W,y:-30-Math.random()*H*.7,v:rnd(3,7.5),r:rnd(0,6.28),vr:rnd(-.12,.12),e:pick(['💵','💰','🪙','💸','💵']),s:rnd(20,36)}));const t0=performance.now();(function f(t){x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);for(const p of ps){p.y+=p.v;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.font=p.s+'px sans-serif';x.fillText(p.e,-p.s/2,p.s/2);x.restore()}if(t-t0<2800)requestAnimationFrame(f);else{x.clearRect(0,0,W,H);cv.style.display='none'}})(t0)}
 function bodyFx(cls,ms){document.body.classList.remove(cls);void document.body.offsetWidth;document.body.classList.add(cls);setTimeout(()=>document.body.classList.remove(cls),ms)}
 function countUp(el,to){const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/1000);el.textContent='+'+money(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)}
 
@@ -435,7 +515,7 @@ function ach(id){if(L.ach[id]||!ACH[id])return;L.ach[id]=Date.now();saveL();setT
 
 /* ---------- modal ---------- */
 const modalOpen=()=>$('#modal').classList.contains('on');
-function modal(html,kind){mKind=kind||'info';$('#mBox').innerHTML=html;$('#modal').classList.add('on')}
+function modal(html,kind){if(OFF)return;mKind=kind||'info';$('#mBox').innerHTML=html;$('#modal').classList.add('on')}
 function closeModal(){$('#modal').classList.remove('on');mKind=null;curChoice=null;document.body.classList.remove('alarm')}
 
 /* ---------- launching ---------- */
@@ -443,14 +523,16 @@ function launchCoin(){
  if(S.coins.length>=maxSlots()){toast('No free slots. Rug one or buy a slot');return}
  const nm=($('#iName').value.trim()||randName(ui.narr)).slice(0,22);
  const tk=($('#iTick').value.trim()||tickFrom(nm)).toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6)||'RUG';
- const cost=ui.seed+fee(ui.seed);
+ const cost=launchCost(ui.seed),bund=ui.bundle?Math.round(ui.seed*.5):0;
  if(S.cash<cost){sfx('bad');toast('Too broke for that seed');return}
  S.cash-=cost;
- const c={id:uid(),name:nm,ticker:tk,emoji:ui.emoji,narr:ui.narr,poolUsd:ui.seed,poolTok:SUPPLY*.85,devTok:SUPPLY*.15,pubTok:0,seed:ui.seed,spent:cost,holders:1,hype:20,trust:clamp(65-S.infamy+(own('rolex')?5:0),5,95),ath:0,age:0,cd:{},lock:false,devSold:0,peakMcap:0,ms:{},promise:0,candles:[],ph:[],feed:[],kolDump:0,cexWait:0,binWait:0};
- const p=price(c);c.ath=p;c.p0=p;c.peakMcap=mcap(c);c.candles.push({o:p,h:p,l:p,c:p,v:0});
+ const c={id:uid(),name:nm,ticker:tk,emoji:ui.emoji,narr:ui.narr,poolUsd:ui.seed,poolTok:SUPPLY*.85,devTok:SUPPLY*.15,pubTok:0,seed:ui.seed,spent:cost,holders:1,hype:20,trust:clamp(65-S.infamy+(own('rolex')?5:0)+perk('trust')*10,5,95),ath:0,age:0,cd:{},lock:false,devSold:0,peakMcap:0,ms:{},promise:0,candles:[],ph:[],feed:[],kolDump:0,cexWait:0,binWait:0};
+ if(bund){c.spent=cost-bund;const pa=price(c);c.devTok+=buyUsd(c,bund);c.spent+=bund;c.bundled=1;bump(c,'hype',10);c.candles.push({o:pa,h:price(c),l:pa,c:price(c),v:bund});ach('bundle')}
+ const p=price(c);c.ath=p;c.p0=p;c.peakMcap=mcap(c);if(!c.candles.length)c.candles.push({o:p,h:p,l:p,c:p,v:0});
  S.coins.push(c);S.active=S.coins.length-1;
  coinSay(c,`🚀 $T deployed. ${S.infamy>30?'Chat already recognises your wallet...':'Snipers incoming.'}`,'ev');
- if(S.meta.hot===c.narr){coinSay(c,'🔥 Launched on the hot meta. Degens are frothing','good');ach('meta')}
+ if(bund)coinSay(c,`🕵️ Bundled ${money(bund)} through 40 fresh wallets. Chart looks "organic"`,'ev');
+ if(S.meta.hot===c.narr){coinSay(c,'🔥 Launched on the hot meta. Degens are frothing','good');ach('meta');misProg('hot',1)}
  if(S.meta.cold===c.narr)coinSay(c,'🧊 Nobody cares about this narrative right now','bad');
  if(S.coins.length>=3)ach('triple');
  $('#iName').value='';$('#iTick').value='';
@@ -458,13 +540,19 @@ function launchCoin(){
 }
 
 /* ---------- coin actions ---------- */
-function advertise(id){const c=cur(),ad=ADS.find(a=>a.id===id);if(!c||!ad||S.cash<ad.cost||(c.cd[ad.id]||0)>0)return;
+function advertise(id,cc,silent){const c=cc||cur(),ad=ADS.find(a=>a.id===id);if(!c||!ad||S.cash<ad.cost||(c.cd[ad.id]||0)>0)return;
  S.cash-=ad.cost;c.spent+=ad.cost;c.cd[ad.id]=Math.round(ad.cd*1000/TICK);
  const gain=ad.hype*adMult()*(1-c.hype/140);bump(c,'hype',gain);
  if(ad.trust)bump(c,'trust',ad.trust);if(ad.heat)S.heat+=ad.heat;
- coinSay(c,`${ad.e} ${ad.n}: +${gain.toFixed(0)} hype`,'good');floatTxt(`+${gain.toFixed(0)} hype`,'var(--y)');sfx('ad');buzz('light');
+ coinSay(c,`${silent?'🧑‍💼 Intern ran: ':''}${ad.e} ${ad.n}: +${gain.toFixed(0)} hype`,'good');misProg('ads',1);
+ if(!silent){floatTxt(`+${gain.toFixed(0)} hype`,'var(--y)');sfx('ad');buzz('light')}
  if(ad.risk&&Math.random()<ad.risk){bump(c,'trust',-25);S.heat+=8;coinSay(c,'📸 The influencer leaked your DMs. Trust tanking.','bad');toast('📸 Influencer leaked the DMs');sfx('bad')}
- render()}
+ if(!silent)render()}
+function buyCred(id){const c=cur(),k=CRED.find(x=>x.id===id);if(!c||!k||(c.cred&&c.cred[id]))return;const cost=credCost(c,k);if(S.cash<cost)return;S.cash-=cost;c.spent+=cost;c.cred=c.cred||{};c.cred[id]=1;
+ if(k.trust)bump(c,'trust',k.trust);if(k.hype)bump(c,'hype',k.hype);if(k.heat)S.heat+=k.heat;if(id==='cto')c.cto=1;
+ coinSay(c,`${k.e} ${k.n} is live${k.trust?' · +'+k.trust+' trust':''}${k.hype?' · +'+k.hype+' hype':''}`,'good');floatTxt(`+${k.trust} trust`,'var(--c)');sfx('ad');if(CRED.every(x=>c.cred[x.id]))ach('cred');render()}
+function honeypot(){const c=cur();if(!c)return;c.honey=!c.honey;if(c.honey){c.honeyT=0;coinSay(c,'🍯 Sell function quietly disabled. Only up from here...','ev');toast('🍯 Honeypot ON. Heat builds while it runs');sfx('ad')}else{coinSay(c,'🍯 Sells re-enabled. Nobody noticed. Probably.','good');toast('🍯 Honeypot off')}render()}
+function cycleAuto(){const c=cur();if(!c)return;const o=[0,3,5,10,25];c.autoRug=o[(o.indexOf(c.autoRug||0)+1)%o.length];toast(c.autoRug?`🎯 Auto-rug when the pool hits ${money(c.seed*c.autoRug)}`:'🎯 Auto-rug off');render()}
 const lockCost=c=>Math.max(200,Math.round(c.poolUsd*.03));
 function fakeLock(){const c=cur();if(!c||c.lock)return;const k=lockCost(c);if(S.cash<k)return;S.cash-=k;c.spent+=k;c.lock=true;bump(c,'trust',22);S.heat+=4;coinSay(c,'🔒 "Liquidity locked for 1 year" (it is not)','good');floatTxt('+22 trust','var(--c)');sfx('ad');render()}
 const partnerCost=c=>Math.max(300,Math.round(c.poolUsd*.02));
@@ -477,20 +565,24 @@ function devDump(){const c=cur();if(!c||c.devTok<1)return;
  coinSay(c,`🔴 Dev wallet sold ${money(out)}`,'bad');setTimeout(()=>chat(c,'down'),400);setTimeout(()=>chat(c,'down'),900);
  floatTxt('+'+money(out),'var(--g)');sfx('cash');buzz('light');if(c.devTok<1)ach('soft');render()}
 
-function rug(){
- const c=cur();if(!c)return;
- const take=c.poolUsd,victims=c.holders,broke=c.promise>c.age;
- const heat=(8+16*Math.log10(1+victims/8)+Math.log10(take+1)*4)*(c.lock?1.5:1)*(1-.15*S.up.mixer)*(broke?2:1);
- S.cash+=take;S.heat+=heat;S.infamy=clamp(S.infamy+(12+Math.log10(take+1)*2)*(1-.15*S.up.mixer),0,100);S.rugs++;S.victims+=victims;
+function rug(cc,auto){
+ const c=cc||cur();if(!c||!S.coins.includes(c))return;
+ const was=cur(),pool=c.poolUsd,cut=c.rapper?pool*.3:0,take=pool-cut,victims=c.holders,broke=c.promise>c.age;
+ const heat=(8+16*Math.log10(1+victims/8)+Math.log10(pool+1)*4)*(c.lock?1.5:1)*(1-.15*S.up.mixer)*(broke?2:1)*(c.cto?.8:1)*(gevOn('crack')?1.5:1)*(c.honey?1.3:1);
+ S.cash+=take;S.heat+=heat;S.infamy=clamp(S.infamy+(12+Math.log10(pool+1)*2)*(1-.15*S.up.mixer),0,100);S.rugs++;S.victims+=victims;
  const profit=take+c.devSold-c.spent;S.earned+=Math.max(0,profit);S.taken=(S.taken||0)+take+c.devSold;
  S.grave.unshift({e:c.emoji,n:c.name,t:c.ticker,profit,victims,peak:c.peakMcap,age:c.age});if(S.grave.length>40)S.grave.length=40;
- S.coins.splice(S.active,1);S.active=S.coins.length?0:-1;
- ach('first');if(c.age<=60&&profit>0)ach('speed');if(victims>=100)ach('v100');if(victims>=1000)ach('v1000');if(broke)ach('snake');if(S.rugs>=10)ach('rugs10');
- sfx('rug');buzz('heavy');moneyRain();bodyFx('flash',900);
+ S.coins.splice(S.coins.indexOf(c),1);S.active=was&&was!==c?S.coins.indexOf(was):(S.coins.length?0:-1);lastSig.coin='';
+ ach('first');if(c.age<=60&&profit>0)ach('speed');if(victims>=100)ach('v100');if(victims>=1000)ach('v1000');if(broke)ach('snake');if(S.rugs>=10)ach('rugs10');if(gevOn('bull'))ach('bull');if(auto)ach('auto');
+ misProg('rugs',1);misProg('victims',victims,'max');for(const m of S.mis)if(m.k==='speed'&&!m.done&&profit>0&&c.age/2<=m.t)misProg('speed',m.t,'max');
+ if(OFF){offLog.rugs++;offLog.take+=take;return}
+ sfx('rug');buzz('heavy');
+ if(auto&&modalOpen()){toast(`🎯 Auto-rugged $${esc(c.ticker)}: +${money(take)}`);moneyRain(25);save();render(true);return}
+ moneyRain();bodyFx('flash',900);
  const rage=Array.from({length:4},()=>`<div class="msg"><b>@${pick(HANDLES)}</b> ${pick(CHAT.rug)}</div>`).join('');
  closeModal();
- modal(`<div class="bigE">🧶💰</div><h2 class="up num" id="rugAmt">+$0</h2>
-  <p>You yanked the pool on <b>$${esc(c.ticker)}</b>. <b>${victims.toLocaleString('en-GB')}</b> holders are left holding worthless bags.</p>
+ modal(`<div class="bigE">${auto?'🎯':'🧶'}💰</div><h2 class="up num" id="rugAmt">+$0</h2>
+  <p>${auto?'Auto-rug fired on':'You yanked the pool on'} <b>$${esc(c.ticker)}</b>. <b>${victims.toLocaleString('en-GB')}</b> holders are left holding worthless bags.${cut?`<br>🎤 The rapper took his 30%: <b class="dn">−${money(cut)}</b>`:''}</p>
   <div class="stats" style="text-align:left"><div class="stat"><span>Net profit</span><b class="${profit>=0?'up':'dn'}">${money(profit)}</b></div><div class="stat"><span>Heat</span><b class="dn">+${heat.toFixed(0)}${broke?' 🐍':''}</b></div></div>
   <div class="rage">${rage}</div>
   <button class="big go" data-act="close">Next victims 😈</button>`,'rug');
@@ -498,14 +590,69 @@ function rug(){
  save();render(true);
 }
 
-/* ---------- services ---------- */
+/* ---------- missions ---------- */
+function tierPick(a){return a[clamp(Math.floor(Math.log10(Math.max(1000,S.peak))-3),0,a.length-1)]}
+const MT={
+ rugs:{e:'🧶',f:t=>`Pull ${t} rugs`,tg:()=>pick([2,3,4])},
+ victims:{e:'🏘️',f:t=>`Rug ${t.toLocaleString('en-GB')} holders in one go`,tg:()=>tierPick([80,250,600,1500,4000])},
+ mcap:{e:'📈',f:t=>`Push a coin to ${money(t)} mcap`,tg:()=>tierPick([1e5,1e6,1e7,1e8,1e9])},
+ ads:{e:'📣',f:t=>`Run ${t} ad campaigns`,tg:()=>pick([10,20,35])},
+ ray:{e:'🎓',f:t=>`Graduate ${t} coin${t>1?'s':''} to Raydium`,tg:()=>pick([1,2,3])},
+ trade:{e:'📊',f:t=>`Make ${money(t)} profit trading rival coins`,tg:()=>Math.round(Math.max(300,netWorth()*.08))},
+ hot:{e:'🔥',f:t=>`Launch ${t} coin${t>1?'s':''} on the hot meta`,tg:()=>pick([1,2,3])},
+ heat:{e:'🌶️',f:t=>`Spend ${t}s with heat above 60`,tg:()=>pick([20,40,60])},
+ honey:{e:'🍯',f:t=>`Run a honeypot for ${t}s without getting caught`,tg:()=>pick([20,30,45])},
+ speed:{e:'⚡',f:t=>`Profitable rug within ${t}s of launch`,tg:()=>pick([45,30])}};
+function newMission(){const ks=Object.keys(MT).filter(k=>!S.mis.some(m=>m.k===k));const k=pick(ks);return{k,t:MT[k].tg(),p:0,r:Math.round(clamp(netWorth()*.15,500,5e8))}}
+function initMis(){while(S.mis.length<3)S.mis.push(newMission())}
+function misProg(k,v,mode){for(const m of S.mis){if(m.k!==k||m.done)continue;if(mode==='max')m.p=Math.max(m.p,v);else m.p+=v;if(m.p>=m.t){m.done=1;m.dt=0;m.r=misRew(m);S.cash+=m.r;S.misDone++;toast(`🎯 Mission done: +${money(m.r)}`);sfx('cash');buzz('success');if(S.misDone>=10)ach('missions')}}}
+const misRew=m=>Math.round(Math.max(m.r,Math.min(netWorth()*.1,5e8)));
+const rerollCost=()=>Math.max(200,Math.round(netWorth()*.03));
+function reroll(){const k=rerollCost();if(S.cash<k)return;S.cash-=k;S.mis=S.mis.filter(m=>m.done);initMis();lastSig.jobs='';toast('🎲 New missions');render()}
+
+/* ---------- wheel ---------- */
+function buildWheel(){let a=0;const tot=WHEEL.length,seg=360/tot;$('#wheel').style.background=`conic-gradient(${WHEEL.map((w,i)=>`${w.c} ${i*seg}deg ${(i+1)*seg}deg`).join(',')})`;$('#wheel').innerHTML=WHEEL.map((w,i)=>`<span style="transform:rotate(${i*seg+seg/2}deg) translate(-50%,-112px)">${w.e}</span>`).join('')}
+function wheelPrize(i){const nw=netWorth();switch(WHEEL[i].e){
+ case'💵':{const a=Math.round(Math.max(500,nw*.05));S.cash+=a;return`+${money(a)} cash`}
+ case'🤡':return'Absolutely nothing. Clown.';
+ case'🧊':S.heat=Math.max(0,S.heat-50);return'Heat −50';
+ case'💰':{const a=Math.round(Math.max(2000,nw*.15));S.cash+=a;return`Fat bag: +${money(a)}`}
+ case'📣':S.coins.forEach(c=>bump(c,'hype',50));return S.coins.length?'+50 hype on every coin':'Free shill... with no coins. Wasted.';
+ case'👮':S.heat+=25;return'Someone tipped off the feds. Heat +25';
+ case'🕶️':S.infamy=0;return'Infamy wiped clean';
+ case'🎰':{const a=Math.round(clamp(S.cash,10000,5e8));S.cash+=a;ach('jackpot');moneyRain(70);return`JACKPOT! +${money(a)}`}}}
+function spin(){if(spinning||Date.now()<L.spinAt)return;spinning=true;const tot=WHEEL.reduce((a,w)=>a+w.w,0);let r=Math.random()*tot,i=0;while(r>=WHEEL[i].w){r-=WHEEL[i].w;i++}
+ const seg=360/WHEEL.length,centre=i*seg+seg/2+rnd(-seg*.35,seg*.35);wheelRot=wheelRot-(wheelRot%360)+360*6+(360-centre);$('#wheel').style.transform=`rotate(${wheelRot}deg)`;
+ L.spinAt=Date.now()+SPIN_MS;saveL();sfx('ad');
+ let ticks=0;const tk=setInterval(()=>{sfx('tap');if(++ticks>18)clearInterval(tk)},170);
+ setTimeout(()=>{spinning=false;const msg=wheelPrize(i);ach('wheel');sfx(WHEEL[i].e==='👮'||WHEEL[i].e==='🤡'?'bad':'cash');buzz('success');modal(`<div class="bigE">${WHEEL[i].e}</div><h2>${WHEEL[i].e==='🎰'?'JACKPOT':'Wheel says...'}</h2><p>${msg}</p><button class="big go" data-act="close">Nice</button>`,'info');save();render(true)},3800)}
+
+/* ---------- leverage ---------- */
+function levOpen(id,side,x){const n=S.npc.find(q=>q.id===id);if(!n||n.dead||S.lev[id])return;const m=Math.floor(S.cash*.1);if(m<10)return;S.cash-=m;S.lev[id]={s:side,x,m,e:n.p};toast(`${side>0?'📈 Long':'📉 Short'} ${x}x on $${esc(n.ticker)} · ${money(m)} margin`);sfx('cash');buzz('light');render(true)}
+function levClose(id){const l=S.lev[id];if(!l)return;const v=levVal(id);S.cash+=v;delete S.lev[id];const pl=v-l.m;if(pl>0)misProg('trade',pl);toast(`${pl>=0?'💰':'🩸'} Closed: ${pl>=0?'+':''}${money(pl)}`);sfx(pl>=0?'cash':'bad');render(true)}
+
+/* ---------- global events ---------- */
+function startGev(){const g=pick(GEV);S.gev={id:g.id,left:g.t*2};S.gevT=Math.round(rnd(300,600));if(g.id==='hack')S.coins.forEach(c=>bump(c,'trust',-20));toast(`${g.e} ${g.n}: ${g.d}`);sfx(g.bad?'bad':'ach')}
+
+/* ---------- offline ---------- */
+function catchUp(){if(S.over||raid)return;const last=S.lastSeen||Date.now(),secs=(Date.now()-last)/1000;if(secs<20)return;
+ const ticks=Math.min(Math.floor(secs*2),1200),nw0=netWorth(),h0=S.heat,busy=S.coins.length||Object.keys(S.pos).length||Object.keys(S.lev).length;
+ OFF=true;offLog={rugs:0,take:0};try{for(let i=0;i<ticks;i++)step()}finally{OFF=false}
+ choices=[];S.lastSeen=Date.now();save();const d=netWorth()-nw0;
+ if(busy&&ticks>=60&&!modalOpen()){if(d>0)ach('offline');
+  modal(`<div class="bigE">😴</div><h2>While you were away</h2><p>${fmtAge(ticks)} of market action${secs>600?' (capped at 10 min)':''}. Your bots kept working.</p>
+  <div class="stats" style="text-align:left;margin-bottom:14px"><div class="stat"><span>Net worth</span><b class="num ${d>=0?'up':'dn'}">${d>=0?'+':''}${money(d)}</b></div><div class="stat"><span>Auto-rugs</span><b class="num">${offLog.rugs}${offLog.rugs?' · '+money(offLog.take):''}</b></div><div class="stat"><span>Heat</span><b class="num">${Math.round(h0)} → ${Math.round(S.heat)}</b></div><div class="stat"><span>Live coins</span><b class="num">${S.coins.length}</b></div></div>
+  <button class="big go" data-act="close">Back to scamming</button>`,'info')}
+ render(true)}
+
+/* ---------- services/* ---------- services ---------- */
 function lawyer(){const k=lawyerCost();if(S.heat<1||S.cash<k)return;S.cash-=k;S.heat=Math.max(0,S.heat-35);toast('⚖️ Lawyer made some calls. Heat −35');sfx('cash');render()}
 function burner(){const k=burnerCost();if(S.infamy<1||S.cash<k)return;S.cash-=k;S.infamy*=.35;toast('🔥 New wallet, new you. Infamy down');sfx('cash');render()}
 
 /* ---------- raids / endings ---------- */
 function startRaid(){
  closeModal();choices=[];
- const need=Math.max(10,30-S.up.lawyer*3-(own('jet')?6:0));
+ const need=Math.max(8,30-S.up.lawyer*3-(own('jet')?6:0)-perk('shred')*5);
  raid={need,taps:0,end:Date.now()+6000,dur:6000};
  document.body.classList.add('alarm');sfx('siren');buzz('error');
  modal(`<div class="bigE">🚨</div><h2 class="dn">FEDS AT THE DOOR</h2><p>Shred the evidence! Tap <b>${need}</b> times before they breach.</p>
@@ -518,17 +665,17 @@ function raidWin(){if(!raid)return;raid=null;document.body.classList.remove('ala
 function bust(){
  raid=null;document.body.classList.remove('alarm');
  const nw=netWorth(),keep=Math.round(S.cash*.1*S.up.offshore),cl=Math.max(0,Math.floor(cloutFor(S.peak)*.5));
- L.clout+=cl;L.runs++;L.offshore=keep;L.bestPeak=Math.max(L.bestPeak,S.peak);S.over='busted';ach('busted');saveL();save();
+ L.clout+=cl;L.bank+=cl;L.runs++;L.offshore=keep;L.bestPeak=Math.max(L.bestPeak,S.peak);S.over='busted';ach('busted');saveL();save();
  sfx('bad');buzz('error');bodyFx('shake',600);
  modal(`<div class="bigE">🚔</div><h2 class="dn">BUSTED</h2><p>The feds kicked the door in and froze <b>${money(nw)}</b>.<br><br>${S.rugs} rugs · ${S.victims.toLocaleString('en-GB')} victims · peak ${money(S.peak)}<br>Title at arrest: <b class="pp">${titleFor(S.peak)}</b></p>
   <div class="stats" style="text-align:left;margin-bottom:14px"><div class="stat"><span>Clout earned</span><b class="yl">+${cl} ⭐</b></div><div class="stat"><span>Offshore saved</span><b class="up">${money(keep)}</b></div></div>
   <button class="big go" data-act="newrun">Serve your time → go again</button>`,'end');
 }
-function retire(){const nw=netWorth();if(nw<1e6)return;const cl=cloutFor(S.peak);L.clout+=cl;L.runs++;L.bestPeak=Math.max(L.bestPeak,S.peak);S.over='retired';ach('retire');saveL();save();moneyRain(70);sfx('ach');
+function retire(){const nw=netWorth();if(nw<1e6)return;const cl=cloutFor(S.peak);L.clout+=cl;L.bank+=cl;L.runs++;L.bestPeak=Math.max(L.bestPeak,S.peak);S.over='retired';ach('retire');saveL();save();moneyRain(70);sfx('ach');
  modal(`<div class="bigE">🌴🍸</div><h2 class="yl">RETIRED TO DUBAI</h2><p>You walked away with <b>${money(nw)}</b> and nobody can touch you.<br>${S.rugs} rugs · ${S.victims.toLocaleString('en-GB')} victims</p><div class="stat" style="margin-bottom:14px"><span>Clout earned</span><b class="yl">+${cl} ⭐</b></div><button class="big go" data-act="newrun">Get bored, start again</button>`,'end')}
-function brokeEnd(){S.over='broke';L.runs++;const cl=Math.floor(cloutFor(S.peak)*.25);L.clout+=cl;saveL();save();
+function brokeEnd(){S.over='broke';L.runs++;const cl=Math.floor(cloutFor(S.peak)*.25);L.clout+=cl;L.bank+=cl;saveL();save();
  modal(`<div class="bigE">🪦</div><h2>REKT</h2><p>You can't even afford to deploy a coin. Back to working at the chippy.<br><br>${S.rugs} rugs · peak ${money(S.peak)}${cl?`<br>+${cl} ⭐ clout`:''}</p><button class="big go" data-act="newrun">Start over</button>`,'end')}
-function newRun(){S=fresh();initNpc();ui.narr=S.meta.hot;closeModal();lastSig={};render(true);save()}
+function newRun(){S=fresh();initNpc();initMis();ui.narr=S.meta.hot;closeModal();lastSig={};render(true);save()}
 
 /* ---------- choice events ---------- */
 const CHOICES=[
@@ -557,11 +704,29 @@ const CHOICES=[
   {l:'Tell them to get a job',fn:()=>{bump(c,'hype',-5)}}]}),
  c=>{const k=Math.round(Math.max(800,c.poolUsd*.05));return{icon:'👯',title:'Copycat alert',text:`Someone launched <b>$${esc(c.ticker)}2</b> to steal your volume.`,opts:[
   {l:`FUD them (${money(k)})`,ok:()=>S.cash>=k,fn:()=>{S.cash-=k;c.spent+=k;bump(c,'hype',10);coinSay(c,'👯 Copycat got FUDded into the ground','good')}},
-  {l:'Ignore it',fn:()=>{bump(c,'hype',-20);coinSay(c,'👯 Volume leaking to the copycat','bad')}}]}}];
+  {l:'Ignore it',fn:()=>{bump(c,'hype',-20);coinSay(c,'👯 Volume leaking to the copycat','bad')}}]}},
+ c=>({icon:'🎤',title:'Rapper collab',text:`A rapper with 9M monthly listeners wants to "collab" on $${esc(c.ticker)}. He'll shout it on stage but takes <b>30% of the pool</b> when you rug.`,opts:[
+  {l:'Sign him 🎤',cls:'go',fn:()=>{c.rapper=1;bump(c,'hype',60);bump(c,'trust',10);coinSay(c,'🎤 Rapper just shouted $T on stage','good');ach('rapper')}},
+  {l:'Keep it underground',fn:()=>{}}]}),
+ c=>{const k=Math.round(Math.max(2000,c.poolUsd*.1));return{icon:'📊',title:'Market maker',text:`A market maker will "stabilise" $${esc(c.ticker)} for <b>${money(k)}</b>. Half the panic selling.`,opts:[
+  {l:`Hire (${money(k)})`,ok:()=>S.cash>=k,fn:()=>{S.cash-=k;c.spent+=k;c.mm=1;S.heat+=5;coinSay(c,'📊 Market maker bots online. Chart suspiciously smooth','good')}},
+  {l:'Nah',fn:()=>{}}]}},
+ c=>({icon:'📱',title:'Going viral',text:`$${esc(c.ticker)} is trending on TikTok. How do you lean in?`,opts:[
+  {l:'Post a cringe dance 💃',fn:()=>{bump(c,'hype',40);coinSay(c,'💃 The dance video has 2M views','good')}},
+  {l:'Stay mysterious',fn:()=>{bump(c,'trust',12);bump(c,'hype',10)}}]}),
+ c=>({icon:'🤝',title:'Rival dev wants to merge',text:`The dev of a dying coin offers to merge his community into $${esc(c.ticker)}.`,opts:[
+  {l:'Merge',cls:'go',fn:()=>{const h=Math.round(rnd(200,700));c.holders+=h;bump(c,'hype',20);bump(c,'trust',-10);coinSay(c,`🤝 ${h} holders migrated from a dead coin`,'good')}},
+  {l:'Never trust another dev',fn:()=>{bump(c,'trust',5)}}]}),
+ c=>{const k=Math.round(Math.max(1000,netWorth()*.03));return{icon:'🚪',title:'A victim found you',text:`Someone you rugged tracked down your address. Pay him <b>${money(k)}</b> to go away?`,opts:[
+  {l:`Pay (${money(k)})`,ok:()=>S.cash>=k,fn:()=>{S.cash-=k;S.heat=Math.max(0,S.heat-5)}},
+  {l:'Close the curtains',fn:()=>{if(Math.random()<.5){S.heat+=15;toast('🚓 He went to the police. Heat +15');sfx('bad')}else toast('🚪 He left. For now.')}}]}},
+ c=>{const k=Math.round(Math.max(500,S.cash*.1));return{icon:'🧾',title:'Letter from the tax office',text:`"Undeclared crypto gains." They want <b>${money(k)}</b>.`,opts:[
+  {l:`Pay up (${money(k)})`,ok:()=>S.cash>=k,fn:()=>{S.cash-=k;S.heat=Math.max(0,S.heat-20);toast('🧾 Paid. Heat −20')}},
+  {l:'Bin it',fn:()=>{S.heat+=15;toast('🗑️ Binned. Heat +15')}}]}}];
 function exChoice(c,tier){const t1=tier===2,f=Math.round(Math.max(t1?500000:20000,c.poolUsd*(t1?.08:.06)));return{icon:t1?'🟡':'🏦',title:t1?'Tier-1 exchange calling':'Exchange listing offer',text:`${t1?'A top-3 exchange':'A mid-tier exchange'} will list $${esc(c.ticker)} for <b>${money(f)}</b>. ${t1?'Normies. Everywhere.':'Massive new buyers.'}`,opts:[
  {l:`List it (${money(f)})`,cls:'go',ok:()=>S.cash>=f,fn:()=>{S.cash-=f;c.spent+=f;if(t1){c.ms.bin=1;ach('binance')}else{c.ms.cex=1;ach('cex')}bump(c,'hype',t1?60:40);bump(c,'trust',20);coinSay(c,`${t1?'🟡':'🏦'} $T is LISTED. New money flooding in`,'good');moneyRain(30);sfx('ach')}},
  {l:'Not now',fn:()=>{}}]}}
-function queueChoice(c,ch){if(choices.length<3)choices.push(Object.assign(ch,{cid:c.id}))}
+function queueChoice(c,ch){if(!OFF&&choices.length<3)choices.push(Object.assign(ch,{cid:c.id}))}
 function showChoice(ch){if(!S.coins.find(x=>x.id===ch.cid))return;curChoice=ch;ch.exp=Date.now()+15000;sfx('ach');buzz('light');
  modal(`<div class="bigE">${ch.icon}</div><h2>${ch.title}</h2><p>${ch.text}</p><div class="bar timer"><i id="chT" style="width:100%"></i></div><div class="opts">${ch.opts.map((o,i)=>`<button class="opt ${o.cls||''}" data-act="opt" data-i="${i}" ${o.ok&&!o.ok()?'disabled':''}>${o.l}</button>`).join('')}</div>`,'choice');mKind='choice';curChoice=ch}
 function pickOpt(i){const ch=curChoice;if(!ch)return;const o=ch.opts[i];if(!o)return;if(o.ok&&!o.ok()){toast('Too broke');return}if(S.coins.find(x=>x.id===ch.cid))o.fn();closeModal();save();render()}
@@ -573,7 +738,7 @@ function coinEvent(c){const r=Math.random();
  else if(r<.48){bump(c,'hype',18);coinSay(c,'🗣️ Random KOL shilled $T for free','ev')}
  else if(r<.56){bump(c,'hype',35);coinSay(c,`🤯 A billionaire just posted a ${c.emoji} emoji. Chat is losing it`,'ev')}
  else if(r<.7&&c.pubTok>0){const t=c.pubTok*.3;c.pubTok-=t;const o=sellTok(c,t);coinSay(c,`🤖 Sniper bot dumped ${money(o)}`,'bad')}
- else if(r<.82){bump(c,'trust',-15);bump(c,'hype',-8);S.heat+=4;coinSay(c,'🕵️ An on-chain sleuth is tracing your wallets','bad')}
+ else if(r<.82){bump(c,'trust',-15);bump(c,'hype',-8);S.heat+=4;coinSay(c,'🕵️ An on-chain sleuth is tracing your wallets','bad');if(c.bundled===1){c.bundled=2;bump(c,'trust',-20);coinSay(c,'🫧 Bubble map shows your bundled wallets. Chat is furious','bad')}}
  else if(S.heat>40){S.heat+=6;coinSay(c,'👮 Rumours of an SEC subpoena','bad');toast('👮 SEC sniffing around')}
  else{bump(c,'hype',12);coinSay(c,'🐸 Someone made $T memes that actually slap','ev')}}
 
@@ -583,22 +748,27 @@ function stepCoin(c){
  for(const k in c.cd)if(c.cd[k]>0)c.cd[k]--;
  const p0=price(c);c.ph.push(p0);if(c.ph.length>21)c.ph.shift();
  const m=c.ph.length>1&&c.ph[0]>0?p0/c.ph[0]-1:0,draw=c.ath>0?1-p0/c.ath:0;
- const lam=(.08+c.hype/45)*(.35+c.trust/100)*clamp(1+m*2,.3,3)*narrMult(c),bm=buyerMult(c);
+ const lam=(.08+c.hype/45)*(.35+c.trust/100)*clamp(1+m*2,.3,3)*narrMult(c)*(gevOn('bull')?1.5:gevOn('bear')?.6:1)*(1+.05*credN(c)),bm=buyerMult(c);
  let vol=0;const nb=poisson(lam);
  for(let i=0;i<nb;i++){const usd=(8+BUYK*Math.pow(c.poolUsd,BUYE))*(1+c.hype/25)*bm*Math.exp(randn()*.9);c.pubTok+=buyUsd(c,usd);vol+=usd;if(Math.random()<.6)c.holders++;if(Math.random()<.2)coinSay(c,`<span class="up">+${money(usd)}</span> <b>@${pick(HANDLES)}</b> bought`)}
- const fear=draw*.9+(1-c.hype/100)*.35+(1-c.trust/100)*.25;
+ const fear=(draw*.9+(1-c.hype/100)*.35+(1-c.trust/100)*.25)*(c.mm?.5:1);
  const tp=Math.max(0,Math.log(p0/(c.p0||p0)));
- const ns=c.pubTok>0?poisson(.03+fear*.5+Math.max(0,m)*.6+Math.max(0,-m)*1.2+tp*TPK):0;
+ const ns=c.pubTok>0&&!c.honey?poisson(.03+fear*.5+Math.max(0,m)*.6+Math.max(0,-m)*1.2+tp*TPK+(gevOn('bear')?.15:0)):0;
  for(let i=0;i<ns;i++){const t=c.pubTok*rnd(.004,.025);c.pubTok-=t;const o=sellTok(c,t);vol+=o;if(Math.random()<.4&&c.holders>1)c.holders--;if(Math.random()<.18)coinSay(c,`<span class="dn">−${money(o)}</span> <b>@${pick(HANDLES)}</b> sold`)}
  if(c.kolDump&&c.age>=c.kolDump&&c.pubTok>0){const t=c.pubTok*.15;c.pubTok-=t;const o=sellTok(c,t);vol+=o;c.kolDump=0;bump(c,'hype',-15);coinSay(c,`🗣️ @${c.kolName||'kol'} dumped his free bag for ${money(o)} lmao`,'bad')}
- c.hype=clamp(c.hype-(.25+c.hype*.006)+(m>.25?.8:0)+S.up.bots*.07,0,100);
+ if(c.honey){c.honeyT=(c.honeyT||0)+1;S.heat+=.12;bump(c,'trust',-.03);misProg('honey',c.honeyT/2,'max');if(c.honeyT>=120)ach('honey');if(Math.random()<.05)coinSay(c,`<b>@${pick(HANDLES)}</b> ${pick(['why cant i sell??','sell button broken?','tx keeps failing 🤔','is anyone else unable to sell','dev pls check contract'])}`);
+  if(Math.random()<.003+c.honeyT*.00004){c.honey=0;bump(c,'trust',-50);bump(c,'hype',-40);S.heat+=20;const t=c.pubTok*.4;c.pubTok-=t;vol+=sellTok(c,t);c.holders=Math.max(1,Math.round(c.holders*.7));for(const q of S.mis)if(q.k==='honey'&&!q.done)q.p=0;coinSay(c,'🐝 HONEYPOT EXPOSED. Everyone is dumping','bad');toast(`🐝 Honeypot on $${esc(c.ticker)} exposed! Heat +20`);sfx('bad');buzz('error');ach('honeyCaught')}}
+ if(c.bundled===1&&Math.random()<.0015){c.bundled=2;bump(c,'trust',-20);coinSay(c,'🫧 Someone posted a bubble map of your bundled wallets','bad')}
+ if(gevOn('elon')&&Math.random()<.008){bump(c,'hype',30);coinSay(c,`🐕 A billionaire tweeted something that looks like ${c.emoji}`,'ev')}
+ for(let i=0;i<S.up.intern;i++){const ad=ADS[i];if((c.cd[ad.id]||0)<=0&&ad.cost<=S.cash*.05)advertise(ad.id,c,true)}
+ c.hype=clamp(c.hype-(.25+c.hype*.006)*(gevOn('mania')?.5:1)+(m>.25?.8:0)+S.up.bots*.07,0,100);
  c.trust=clamp(c.trust+(c.trust<50?.02:-.01),0,100);
  if(Math.random()<.01)coinEvent(c);
- if(Math.random()<.004&&S.t>=choiceCD&&!modalOpen()&&!choices.length){choiceCD=S.t+50;queueChoice(c,pick(CHOICES)(c))}
+ if(!OFF&&Math.random()<.004&&S.t>=choiceCD&&!modalOpen()&&!choices.length){choiceCD=S.t+50;queueChoice(c,pick(CHOICES)(c))}
  if(Math.random()<.06)chat(c,m>.08?'up':m<-.08?'down':'flat');
  const p=price(c),mc=p*SUPPLY;
  if(!c.ms.koth&&mc>=30000){c.ms.koth=1;bump(c,'hype',15);coinSay(c,'👑 $T is King of the Hill','ev');if(c===cur())toast('👑 King of the Hill!')}
- if(!c.ms.ray&&mc>=69000){c.ms.ray=1;bump(c,'hype',25);bump(c,'trust',10);coinSay(c,'🎓 $T graduated to Raydium. Bigger buyers incoming','good');ach('raydium');if(c===cur())moneyRain(25)}
+ if(!c.ms.ray&&mc>=69000){c.ms.ray=1;bump(c,'hype',25);bump(c,'trust',10);coinSay(c,'🎓 $T graduated to Raydium. Bigger buyers incoming','good');ach('raydium');misProg('ray',1);if(c===cur())moneyRain(25)}
  if(!c.ms.cex&&mc>=1e6&&c.age>=c.cexWait){c.cexWait=c.age+240;queueChoice(c,exChoice(c,1))}
  if(c.ms.cex&&!c.ms.bin&&mc>=2.5e7&&c.age>=c.binWait){c.binWait=c.age+240;queueChoice(c,exChoice(c,2))}
  let k=c.candles[c.candles.length-1];
@@ -606,33 +776,42 @@ function stepCoin(c){
  else{k.h=Math.max(k.h,p);k.l=Math.min(k.l,p);k.c=p}
  k.v+=vol;
  if(p>c.ath)c.ath=p;c.peakMcap=Math.max(c.peakMcap,mc);
+ if(c.autoRug&&c.poolUsd>=c.seed*c.autoRug&&!toRug.includes(c))toRug.push(c);
 }
 function newNpc(){const n=pick(NARR),nm=randName(n.id),p=rnd(2e-7,4e-5);return{id:uid(),name:nm,ticker:tickFrom(nm),emoji:pick(MASCOTS),narr:n.id,p,hist:[p],drift:rnd(-.006,.012),vol:rnd(.02,.06),risk:rnd(.0004,.0025),liq:Math.round(Math.exp(rnd(Math.log(3e4),Math.log(4e6)))),dead:0}}
 function initNpc(){while(S.npc.length<7)S.npc.push(newNpc())}
 function stepNpc(n){
  if(n.dead){n.dead++;return}
  n.drift=clamp(n.drift*.98-.00004+randn()*.003+(S.meta.hot===n.narr?.0004:0)-(S.meta.cold===n.narr?.0003:0),-.05,.06);
- n.p*=Math.exp(n.drift+n.vol*randn()*.5);
+ n.p*=Math.exp(n.drift+n.vol*randn()*.5+(gevOn('bull')?.0015:gevOn('bear')?-.0015:0));
  if(Math.random()<.0015){const m=rnd(1.5,3);n.p*=m;n.drift=Math.abs(n.drift)+.01;if(S.pos[n.id])toast(`🚀 $${esc(n.ticker)} just ${m.toFixed(1)}x'd`)}
- if(Math.random()<n.risk){n.p*=.01;n.dead=1;n.hist.push(n.p);const ps=S.pos[n.id];if(ps){delete S.pos[n.id];ach('rugged');toast(`💀 $${esc(n.ticker)} rugged you. −${money(ps.cost)}`);sfx('bad');buzz('error')}return}
+ if(Math.random()<n.risk){n.p*=.01;n.dead=1;n.hist.push(n.p);const lv=S.lev[n.id];if(lv){const v=levVal(n.id);delete S.lev[n.id];if(lv.s<0){S.cash+=v;misProg('trade',v-lv.m);ach('shortRug');toast(`🩳 You shorted a rug! +${money(v-lv.m)}`);sfx('cash');moneyRain(30)}else{ach('liq');toast(`💥 $${esc(n.ticker)} rugged. Long wiped: −${money(lv.m)}`)}}const ps=S.pos[n.id];if(ps){delete S.pos[n.id];ach('rugged');toast(`💀 $${esc(n.ticker)} rugged you. −${money(ps.cost)}`);sfx('bad');buzz('error')}return}
  n.p=clamp(n.p,1e-10,1e3);
+ {const lv=S.lev[n.id];if(lv&&levVal(n.id)<=lv.m*.05){delete S.lev[n.id];ach('liq');toast(`💥 Liquidated on $${esc(n.ticker)}: −${money(lv.m)}`);sfx('bad');buzz('error')}}
  if(S.t%2===0){n.hist.push(n.p);if(n.hist.length>60)n.hist.shift()}
 }
 function npcBuy(id,f){const n=S.npc.find(x=>x.id===id);if(!n||n.dead)return;const usd=Math.floor(S.cash*f);if(usd<1)return;S.cash-=usd;const ps=S.pos[id]||(S.pos[id]={tok:0,cost:0});n.p*=1+usd/n.liq*.5;ps.tok+=usd/n.p;ps.cost+=usd;sfx('cash');buzz('light');toast(`🟢 Aped ${money(usd)} into $${esc(n.ticker)}`);render()}
-function npcSell(id){const n=S.npc.find(x=>x.id===id),ps=S.pos[id];if(!n||!ps||n.dead)return;const v=ps.tok*n.p,out=v/(1+v/n.liq*.5);n.p/=1+v/n.liq*.5;S.cash+=out;delete S.pos[id];const pnl=out-ps.cost;if(out>=ps.cost*10)ach('moonbag');toast(`${pnl>=0?'💰':'🩸'} Sold $${esc(n.ticker)}: ${pnl>=0?'+':''}${money(pnl)}`);sfx(pnl>=0?'cash':'bad');render()}
+function npcSell(id){const n=S.npc.find(x=>x.id===id),ps=S.pos[id];if(!n||!ps||n.dead)return;const v=ps.tok*n.p,out=v/(1+v/n.liq*.5);n.p/=1+v/n.liq*.5;S.cash+=out;delete S.pos[id];const pnl=out-ps.cost;if(pnl>0)misProg('trade',pnl);if(out>=ps.cost*10)ach('moonbag');toast(`${pnl>=0?'💰':'🩸'} Sold $${esc(n.ticker)}: ${pnl>=0?'+':''}${money(pnl)}`);sfx(pnl>=0?'cash':'bad');render()}
 function rotateMeta(){const[h,c]=pickMeta();S.meta={hot:h,cold:c,t:240};const n=narr(h);toast(`🔥 New meta: ${n.e} ${n.n} coins are pumping`);if(!S.coins.length)ui.narr=h;lastSig.narr=''}
 
 function step(){
  if(S.over)return;
  if(raid){if(Date.now()>raid.end)bust();return}
- S.t++;
- const decay=.08*(1+.5*S.up.lawyer)*(own('penthouse')?1.25:1);
+ S.t++;if(!OFF)S.lastSeen=Date.now();
+ const decay=.08*(1+.5*S.up.lawyer)*(own('penthouse')?1.25:1)*(perk('cool')?1.3:1)*(gevOn('reg')?3:1);
  S.heat=Math.max(0,S.heat-decay);S.infamy=Math.max(0,S.infamy-.012);
- if(S.heat>60&&Math.random()<Math.pow((Math.min(S.heat,110)-60)/40,2)*.03){startRaid();return}
+ if(!OFF&&S.heat>60&&Math.random()<Math.pow((Math.min(S.heat,110)-60)/40,2)*.03){startRaid();return}
  if(S.heat>75&&Math.random()<.01)toast('👮 Unmarked car outside your house...');
  if(--S.meta.t<=0)rotateMeta();
+ if(S.gev){if(--S.gev.left<=0)S.gev=null}else if(--S.gevT<=0)startGev();
  S.coins.forEach(stepCoin);
+ toRug.splice(0).forEach(c=>rug(c,true));
+ if(S.heat>60)misProg('heat',.5);
+ if(S.coins.length)misProg('mcap',Math.max(...S.coins.map(mcap)),'max');
+ S.mis.forEach((m,i)=>{if(m.done&&++m.dt>8)S.mis[i]=newMission()});
+ if(S.t%20===0){S.nwHist.push(netWorth());if(S.nwHist.length>180)S.nwHist.shift()}
  S.npc.forEach(stepNpc);S.npc=S.npc.map(n=>n.dead>20?newNpc():n);
+ if(OFF)return;
  if(!modalOpen()&&choices.length)showChoice(choices.shift());
  if(mKind==='choice'&&curChoice&&Date.now()>curChoice.exp){closeModal();toast('⌛ Too slow. Opportunity gone')}
  const nw=netWorth();S.peak=Math.max(S.peak,nw);if(nw>=1e6)ach('m1');if(nw>=1e9)ach('b1');
@@ -672,10 +851,11 @@ function frame(){tapeX-=.55;if(tapeW&&-tapeX>tapeW)tapeX+=tapeW;$('#tapeIn').sty
 let lastSig={};
 function render(force){
  renderTop();
- ['coins','market','shop','empire'].forEach(t=>{$('#v-'+t).hidden=t!==tab});
+ ['coins','market','jobs','shop','empire'].forEach(t=>{$('#v-'+t).hidden=t!==tab});
+ $('#jobDot').hidden=tab==='jobs'||!(Date.now()>=L.spinAt||S.mis.some(m=>m.done));
  $$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  $('#achDot').hidden=Object.keys(L.ach).length<=L.seenAch||tab==='empire';
- if(tab==='coins')renderCoins(force);else if(tab==='market')renderMarket(force);else if(tab==='shop')renderShop(force);else renderEmpire(force);
+ if(tab==='coins')renderCoins(force);else if(tab==='market')renderMarket(force);else if(tab==='jobs')renderJobs(force);else if(tab==='shop')renderShop(force);else renderEmpire(force);
  const c=cur();$('#dock').hidden=!(tab==='coins'&&c);
  if(c&&tab==='coins'){const pr=c.promise>c.age;$('#rug').classList.toggle('warn',pr);$('#rugSub').textContent=pr?`🤞 Whale promise: ${Math.ceil((c.promise-c.age)/2)}s left. Heat ×2`:`Steal ${money(c.poolUsd)} from ${c.holders.toLocaleString('en-GB')} holders`}
 }
@@ -687,6 +867,7 @@ function renderTop(){
  $('#burnerBtn').textContent='🔥 '+money(bc);$('#burnerBtn').disabled=S.infamy<1||S.cash<bc;
  $('#muteBtn').textContent=L.mute?'🔇':'🔊';
  const h=narr(S.meta.hot),cd=narr(S.meta.cold);
+ const g=S.gev&&GEV.find(x=>x.id===S.gev.id),ge=$('#gev');ge.hidden=!g;if(g){ge.className=g.bad?'badev':'';ge.innerHTML=`<span style="font-size:16px">${g.e}</span><b>${g.n}</b><span class="sub" style="color:inherit;opacity:.8">${g.d}</span><span class="grow"></span><span class="num">${Math.ceil(S.gev.left/2)}s</span>`}
  $('#meta').innerHTML=`<span>🔥 Hot: <b>${h.e} ${h.n}</b></span><span>🧊 Dead: <b>${cd.e} ${cd.n}</b></span><span class="grow"></span><span class="num">${Math.ceil(S.meta.t/2)}s</span>`;
 }
 function renderCoins(force){
@@ -702,7 +883,7 @@ function renderCoins(force){
  $('#cPrice').textContent=priceFmt(p);$('#cChg').textContent=(ch>=0?'▲ ':'▼ ')+Math.abs(ch).toFixed(1)+'% 30s';$('#cChg').className='num '+(ch>=0?'up':'dn');
  const pills=[];if(S.meta.hot===c.narr)pills.push('<span class="mp gold">🔥 Hot meta</span>');if(S.meta.cold===c.narr)pills.push('<span class="mp blue">🧊 Dead meta</span>');
  if(c.ms.koth)pills.push('<span class="mp gold">👑 KOTH</span>');if(c.ms.ray)pills.push('<span class="mp gold">🎓 Raydium</span>');if(c.ms.cex)pills.push('<span class="mp gold">🏦 Listed</span>');if(c.ms.bin)pills.push('<span class="mp gold">🟡 Tier 1</span>');
- if(c.lock)pills.push('<span class="mp">🔒 "Locked"</span>');if(c.promise>c.age)pills.push(`<span class="mp red">🤞 Promise ${Math.ceil((c.promise-c.age)/2)}s</span>`);
+ if(c.lock)pills.push('<span class="mp">🔒 "Locked"</span>');if(c.honey)pills.push(`<span class="mp red">🍯 Honeypot ${Math.floor(c.honeyT/2)}s</span>`);if(c.autoRug)pills.push(`<span class="mp blue">🎯 Auto ${c.autoRug}x</span>`);if(c.rapper)pills.push('<span class="mp">🎤 Rapper</span>');if(c.mm)pills.push('<span class="mp">📊 MM</span>');if(c.bundled)pills.push(`<span class="mp ${c.bundled===2?'red':''}">🕵️ ${c.bundled===2?'Bundle exposed':'Bundled'}</span>`);if(c.promise>c.age)pills.push(`<span class="mp red">🤞 Promise ${Math.ceil((c.promise-c.age)/2)}s</span>`);
  const ph=pills.join('');if(ph!==lastSig.pills){lastSig.pills=ph;$('#cPills').innerHTML=ph}
  const mc=mcap(c),nx=MILES.find(m=>!c.ms[m[2]]&&(m[2]!=='bin'||c.ms.cex));
  $('#cNext').hidden=!nx;if(nx){$('#cNextT').textContent=mc>=nx[0]?`${nx[1]}: incoming...`:`Next: ${nx[1]} at ${money(nx[0])} mcap`;$('#cNextB').style.width=clamp(mc/nx[0]*100,0,100)+'%'}
@@ -713,6 +894,9 @@ function renderCoins(force){
  const pc=partnerCost(c),pcd=c.cd.partner||0;$('#bPartner .c').textContent=`${money(pc)} · hype · 🚨+5`;$('#bPartner').disabled=S.cash<pc||pcd>0;$('#bPartner .cd').style.width=(pcd/90*100)+'%';
  const pa=pumpAmt();$('#bPump .c').textContent=`buy ${money(pa)} (25% of cash)`;$('#bPump').disabled=pa<10;
  $('#bDump .c').textContent=c.devTok>1?`≈ ${money(estSell(c,c.devTok<SUPPLY*.012?c.devTok:c.devTok*.25))} · spooks holders`:'bag empty';$('#bDump').disabled=c.devTok<1;
+ $('#bHoney').classList.toggle('on',!!c.honey);$('#bHoney .c').textContent=c.honey?`ON ${Math.floor(c.honeyT/2)}s · heat rising · tap to stop`:'block sells · 🚨 heat over time';
+ $('#bAuto').classList.toggle('on',!!c.autoRug);$('#bAuto .n').textContent=c.autoRug?`Auto-rug: ${c.autoRug}x`:'Auto-rug: off';$('#bAuto .c').textContent=c.autoRug?`fires at ${money(c.seed*c.autoRug)} pool`:'tap to set a target';
+ for(const b of $$('#credGrid [data-id]')){const k=CRED.find(x=>x.id===b.dataset.id),has=c.cred&&c.cred[k.id],cost=credCost(c,k);b.classList.toggle('owned',!!has);b.disabled=!!has||S.cash<cost;b.querySelector('.c').textContent=has?'✓ live':`${money(cost)} · +${k.trust} trust${k.hype?' +'+k.hype+' hype':''}${k.heat?' · 🚨+'+k.heat:''}${k.note?' · '+k.note:''}`}
  drawCandles($('#chart'),c.candles,money(mc));
 }
 function fmtAge(t){const s=Math.floor(t*TICK/1000);return s<60?s+'s':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s'}
@@ -722,23 +906,36 @@ function renderLaunch(force){
  if(!$('#emoGrid').children.length)$('#emoGrid').innerHTML=MASCOTS.map(e=>`<button data-act="emo" data-e="${e}">${e}</button>`).join('');
  for(const b of $$('#emoGrid button'))b.classList.toggle('on',b.dataset.e===ui.emoji);
  if(!$('#seedGrid').children.length)$('#seedGrid').innerHTML=SEEDS.map(s=>`<button data-act="seed" data-s="${s}" class="num">${money(s)}</button>`).join('');
- if(S.cash<ui.seed+fee(ui.seed)){let best=SEEDS[0];for(const s of SEEDS)if(S.cash>=s+fee(s))best=s;ui.seed=best}
- for(const b of $$('#seedGrid button')){const s=+b.dataset.s;b.disabled=S.cash<s+fee(s);b.classList.toggle('on',s===ui.seed)}
- const full=S.coins.length>=maxSlots(),t=clamp(65-S.infamy+(own('rolex')?5:0),5,95),nm=ui.narr===S.meta.hot?' <b class="yl">🔥 Hot meta: buyers ×1.6</b>':ui.narr===S.meta.cold?' <b style="color:var(--c)">🧊 Dead meta: buyers ×0.6</b>':'';
- $('#launchHint').innerHTML=full?'<b class="dn">All slots busy.</b> Rug a coin or buy another slot in the Shop.':`Cost <b>${money(ui.seed+fee(ui.seed))}</b> (seed + ${money(fee(ui.seed))} fee). Bigger seed = bigger buyers.<br>Starting trust <b>${t.toFixed(0)}</b>${S.infamy>20?' <span class="dn">(your rep precedes you)</span>':''}.${nm}`;
- $('#launchBtn').disabled=full||S.cash<ui.seed+fee(ui.seed);
+ $('#bundleT').classList.toggle('on',ui.bundle);
+ if(S.cash<launchCost(ui.seed)){let best=SEEDS[0];for(const s of SEEDS)if(S.cash>=launchCost(s))best=s;ui.seed=best}
+ for(const b of $$('#seedGrid button')){const s=+b.dataset.s;b.disabled=S.cash<launchCost(s);b.classList.toggle('on',s===ui.seed)}
+ const full=S.coins.length>=maxSlots(),t=clamp(65-S.infamy+(own('rolex')?5:0)+perk('trust')*10,5,95),nm=ui.narr===S.meta.hot?' <b class="yl">🔥 Hot meta: buyers ×1.6</b>':ui.narr===S.meta.cold?' <b style="color:var(--c)">🧊 Dead meta: buyers ×0.6</b>':'';
+ $('#launchHint').innerHTML=full?'<b class="dn">All slots busy.</b> Rug a coin or buy another slot in the Shop.':`Cost <b>${money(launchCost(ui.seed))}</b> (seed + ${money(fee(ui.seed))} fee${ui.bundle?' + '+money(Math.round(ui.seed*.5))+' bundle':''}). Bigger seed = bigger buyers.<br>Starting trust <b>${t.toFixed(0)}</b>${S.infamy>20?' <span class="dn">(your rep precedes you)</span>':''}.${nm}`;
+ $('#launchBtn').disabled=full||S.cash<launchCost(ui.seed);
 }
 function renderMarket(force){
- const sig=S.npc.map(n=>n.id).join()+'|'+openM;
- if(force||sig!==lastSig.mkt){lastSig.mkt=sig;$('#mList').innerHTML=S.npc.map(n=>`<div class="mrow" id="m-${n.id}"><button class="mtop" data-act="mopen" data-id="${n.id}"><div class="badge sm" style="--h:${hashHue(n.ticker)}">${n.emoji}</div><div class="grow"><b>$${esc(n.ticker)}</b><div class="sub">${esc(n.name)} · liq ${money(n.liq)}</div></div><canvas class="spark"></canvas><div class="right"><div class="mpx num"></div><div class="mcx num"></div></div></button>${openM===n.id?`<div class="mbody"><div class="sub mpos"></div><div class="mbtns"><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".1">10%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".25">25%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".5">50%</button><button class="pill2 sell" data-act="msell" data-id="${n.id}">Sell</button></div></div>`:''}</div>`).join('')}
+ const sig=S.npc.map(n=>n.id).join()+'|'+openM+'|'+(openM&&S.lev[openM]?1:0);
+ if(force||sig!==lastSig.mkt){lastSig.mkt=sig;$('#mList').innerHTML=S.npc.map(n=>`<div class="mrow" id="m-${n.id}"><button class="mtop" data-act="mopen" data-id="${n.id}"><div class="badge sm" style="--h:${hashHue(n.ticker)}">${n.emoji}</div><div class="grow"><b>$${esc(n.ticker)}</b><div class="sub">${esc(n.name)} · liq ${money(n.liq)}</div></div><canvas class="spark"></canvas><div class="right"><div class="mpx num"></div><div class="mcx num"></div></div></button>${openM===n.id?`<div class="mbody"><div class="sub mpos"></div><div class="mbtns"><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".1">10%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".25">25%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".5">50%</button><button class="pill2 sell" data-act="msell" data-id="${n.id}">Sell</button></div><div class="levline">⚡ Leverage (10% of cash as margin)</div>${S.lev[n.id]?`<div class="sub mlev" style="margin-top:6px"></div><div class="mbtns" style="grid-template-columns:1fr"><button class="pill2" data-act="levx" data-id="${n.id}">Close leveraged position</button></div>`:`<div class="lev"><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="5">Long 5x</button><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="25">Long 25x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="5">Short 5x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="25">Short 25x</button></div>`}</div>`:''}</div>`).join('')}
  let tv=0,tc=0;
  for(const n of S.npc){const row=document.getElementById('m-'+n.id);if(!row)continue;const ps=S.pos[n.id],ch=npcChg(n);
   row.classList.toggle('dead',!!n.dead);row.querySelector('.mpx').textContent=n.dead?'💀':priceFmt(n.p);const mcx=row.querySelector('.mcx');mcx.textContent=n.dead?'RUGGED':pct(ch);mcx.className='mcx num '+(n.dead||ch<0?'dn':'up');
   drawSpark(row.querySelector('.spark'),n.hist,n.dead);
   if(ps){const v=ps.tok*n.p;tv+=v;tc+=ps.cost}
   const mp=row.querySelector('.mpos');if(mp){if(ps){const v=ps.tok*n.p,pl=v-ps.cost;mp.innerHTML=`Your bag: <b>${money(v)}</b> <b class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${money(pl)} (${pct((v/ps.cost-1)*100)})</b>`}else mp.textContent=n.dead?'Rugged. Glad you weren\'t in.':'No position. Buy with % of your cash.';
-   for(const b of row.querySelectorAll('[data-act=mbuy]'))b.disabled=!!n.dead||S.cash*+b.dataset.f<1;row.querySelector('[data-act=msell]').disabled=!ps||!!n.dead}}
+   for(const b of row.querySelectorAll('[data-act=mbuy]'))b.disabled=!!n.dead||S.cash*+b.dataset.f<1;row.querySelector('[data-act=msell]').disabled=!ps||!!n.dead;
+   for(const b of row.querySelectorAll('[data-act=lev]'))b.disabled=!!n.dead||S.cash*.1<10;
+   const ml=row.querySelector('.mlev'),lv=S.lev[n.id];if(ml&&lv){const v=levVal(n.id),pl=v-lv.m,liq=lv.e*(1-lv.s*.95/lv.x);ml.innerHTML=`${lv.s>0?'📈 Long':'📉 Short'} ${lv.x}x · margin ${money(lv.m)} · value <b>${money(v)}</b> <b class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${money(pl)}</b><br>Liquidation at ${priceFmt(liq)}`}}
+  if(S.lev[n.id]){tv+=levVal(n.id);tc+=S.lev[n.id].m}}
  $('#mSum').innerHTML=tc?`Holding <b class="num">${money(tv)}</b> · P&amp;L <b class="${tv>=tc?'up':'dn'} num">${tv>=tc?'+':''}${money(tv-tc)}</b>`:'No bags. Tap a coin to ape in. Any of them can rug you.';
+}
+function fmtProg(m){return(m.k==='mcap'||m.k==='trade')?`${money(m.p)} / ${money(m.t)}`:`${Math.floor(m.p).toLocaleString('en-GB')} / ${m.t.toLocaleString('en-GB')}`}
+function renderJobs(force){
+ const sig=S.mis.map(m=>m.k+m.t+(m.done?1:0)).join();
+ if(force||sig!==lastSig.jobs){lastSig.jobs=sig;$('#misList').innerHTML=S.mis.map((m,i)=>`<div class="mis ${m.done?'done':''}" id="mi-${i}"><div class="e">${MT[m.k].e}</div><div class="grow"><b>${MT[m.k].f(m.t)}</b><div class="bar"><i></i></div><div class="sub mp2 num"></div></div><div class="rew num">${m.done?'✅':'+<span class="mr">'+money(misRew(m))+'</span>'}</div></div>`).join('')}
+ S.mis.forEach((m,i)=>{const el=document.getElementById('mi-'+i);if(!el)return;el.querySelector('.bar i').style.width=clamp(m.p/m.t*100,0,100)+'%';el.querySelector('.mp2').textContent=m.done?'Paid out':fmtProg(m);const mr=el.querySelector('.mr');if(mr)mr.textContent=money(misRew(m))});
+ const rc=rerollCost();$('#rerollBtn').textContent='🎲 '+money(rc);$('#rerollBtn').disabled=S.cash<rc;
+ if(!$('#wheel').children.length)buildWheel();
+ const left=L.spinAt-Date.now();$('#spinBtn').disabled=spinning||left>0;$('#spinBtn').textContent=spinning?'Spinning...':left>0?`Next spin in ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`:'🎡 SPIN';
 }
 function renderShop(force){
  const sig=JSON.stringify(S.up)+Object.keys(S.own).join();
@@ -749,25 +946,31 @@ function renderShop(force){
 }
 function renderEmpire(force){
  const n=Object.keys(L.ach).length;if(L.seenAch!==n){L.seenAch=n;saveL()}
- const sig=n+'|'+S.grave.length+'|'+Object.keys(S.own).join()+'|'+L.clout;
+ const sig=n+'|'+S.grave.length+'|'+Object.keys(S.own).join()+'|'+L.clout+'|'+L.bank+JSON.stringify(L.perks);
  if(force||sig!==lastSig.emp){lastSig.emp=sig;
   $('#empire').innerHTML=`<div class="card hero"><div class="sub">Current rank</div><div class="t" id="eTitle"></div><div class="flex">${LIFE.filter(i=>own(i.id)).map(i=>i.e).join('')}</div>
    <div class="stats" style="margin-top:12px;text-align:left">
     <div class="stat"><span>Peak net worth</span><b class="num" id="ePeak"></b></div><div class="stat"><span>Total stolen</span><b class="num up" id="eEarn"></b></div>
     <div class="stat"><span>Rugs</span><b class="num" id="eRugs"></b></div><div class="stat"><span>Victims</span><b class="num dn" id="eVic"></b></div></div></div>
    <div class="card"><h3>⭐ Clout (permanent)</h3><p class="sub" style="margin:0;line-height:1.5"><b class="yl" style="font-size:18px">${L.clout} ⭐</b> · +${L.clout*2}% buyer size · +${money(L.clout*250)} starting cash<br>Earned when a run ends: retire for full clout, get busted for half. Runs played: ${L.runs}</p></div>
+   <div class="card"><h3>📈 Net worth this run</h3><canvas id="nwChart"></canvas></div>
+   <div class="card"><h3>🏅 Rug lord leaderboard</h3><div id="lbList"></div></div>
+   <div class="card"><h3>🧬 Legacy perks<span class="sp"></span><span class="yl" style="letter-spacing:0">${L.bank} ⭐ to spend</span></h3>${PERKS.map(p=>{const lv=perk(p.id),mx=p.max||1;return`<div class="srow"><div class="se">${p.e}</div><div class="grow"><b>${p.n}</b>${mx>1?` <span class="lv">${'●'.repeat(lv)}${'○'.repeat(mx-lv)}</span>`:''}<div class="sub">${p.d}</div></div>${lv>=mx?'<span class="owned">OWNED</span>':`<button class="buyb" data-act="perk" data-id="${p.id}" ${L.bank<p.cost?'disabled':''}>${p.cost} ⭐</button>`}</div>`}).join('')}</div>
    <div class="card"><h3>🌴 Retire to Dubai</h3><p class="sub" id="eRet" style="margin:0 0 10px;line-height:1.5"></p><button class="big go" data-act="retire" id="retBtn">Retire &amp; bank clout</button></div>
    <div class="card"><h3>🏆 Achievements<span class="sp"></span>${n}/${Object.keys(ACH).length}</h3><div class="achs">${Object.entries(ACH).map(([id,a])=>`<div class="ach ${L.ach[id]?'':'lock'}"><div class="e">${a[0]}</div><b>${a[1]}</b><small>${a[2]}</small></div>`).join('')}</div></div>
    <div class="card"><h3>🪦 Graveyard</h3>${S.grave.length?S.grave.map(g=>`<div class="grave"><span style="font-size:26px">${g.e}</span><div class="grow"><b>${esc(g.n)}</b> <span class="sub num">$${esc(g.t)}</span><div class="sub">${g.victims.toLocaleString('en-GB')} victims · peak ${money(g.peak)} · lived ${fmtAge(g.age)}</div></div><b class="num ${g.profit>=0?'up':'dn'}">${g.profit>=0?'+':''}${money(g.profit)}</b></div>`).join(''):'<p class="sub" style="margin:0">No bodies yet.</p>'}</div>
    <div class="card"><h3>⚙️ Settings</h3><div class="acts"><button class="act" data-act="mute"><span class="e">🔊</span><span class="n">Toggle sound</span></button><button class="act" data-act="intro"><span class="e">❓</span><span class="n">How to play</span></button><button class="act wide redish" data-act="reset"><span class="e">♻️</span><span class="n">Wipe everything (incl. clout)</span></button></div></div>`}
  $('#eTitle').textContent=titleFor(S.peak);$('#ePeak').textContent=money(S.peak);$('#eEarn').textContent=money(S.taken||0);$('#eRugs').textContent=S.rugs;$('#eVic').textContent=S.victims.toLocaleString('en-GB');
  const nw=netWorth(),ok=nw>=1e6;$('#retBtn').disabled=!ok;
+ const me=Math.max(S.peak,L.bestPeak||0),rows=[...LORDS.map(([n,v])=>({n,v})),{n:'You ('+titleFor(me)+')',v:me,me:1}].sort((a,b)=>b.v-a.v);if(rows[0].me)ach('top1');
+ $('#lbList').innerHTML=rows.map((r,i)=>`<div class="lb ${r.me?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span><b class="grow">${esc(r.n)}</b><span class="num ${r.me?'up':''}">${money(r.v)}</span></div>`).join('');
+ drawSpark($('#nwChart'),S.nwHist.length>1?S.nwHist:[nw,nw],false);
  $('#eRet').innerHTML=ok?`End this run now and bank <b class="yl">+${cloutFor(S.peak)} ⭐</b>. (Busted would only give ${Math.floor(cloutFor(S.peak)*.5)}.)`:`Unlocks at <b>$1M</b> net worth. You're at ${money(nw)}.`;
 }
 
 /* ---------- intro ---------- */
 function intro(){modal(`<div class="bigE">🧶</div><h2>Rug Lord</h2><p>Launch shitcoins. Pump them. Steal the liquidity. Don't get caught.</p>
- <ol class="steps"><li>🚀 Launch a coin, ideally on the 🔥 hot meta</li><li>📣 Shill it. Degens pile in and fill your pool</li><li>🧶 Rug at the top. Every holder is heat</li><li>🚨 Heat over 60 and the feds come. Shred fast</li><li>🛒 Reinvest: bots, lawyers, slots, a Lambo</li><li>🌴 Retire at $1M+ for ⭐ clout that makes every run stronger</li></ol>
+ <ol class="steps"><li>🚀 Launch a coin, ideally on the 🔥 hot meta</li><li>📣 Shill it. Degens pile in and fill your pool</li><li>🧶 Rug at the top. Every holder is heat</li><li>🚨 Heat over 60 and the feds come. Shred fast</li><li>🛒 Reinvest: bots, lawyers, slots, a Lambo</li><li>🌴 Retire at $1M+ for ⭐ clout that makes every run stronger</li><li>🎯 Do missions, spin the wheel, trade rivals with leverage, run honeypots</li></ol>
  <button class="big go" data-act="close">Let's cook 🍳</button>`,'info')}
 
 /* ---------- input ---------- */
@@ -796,24 +999,31 @@ document.addEventListener('click',e=>{
   case'mute':L.mute=!L.mute;saveL();if(!L.mute)sfx('ach');render();break;
   case'intro':intro();break;
   case'reset':modal(`<div class="bigE">♻️</div><h2>Wipe everything?</h2><p>Run, clout and achievements all gone. Fresh $1K.</p><div class="opts"><button class="opt bad" data-act="wipe">Wipe it</button><button class="opt" data-act="close">Nah</button></div>`,'info');break;
-  case'wipe':try{localStorage.removeItem(KEY);localStorage.removeItem(LKEY)}catch(err){}L=freshL();L.intro=true;saveL();newRun();break;
+  case'wipe':try{localStorage.removeItem(KEY);localStorage.removeItem(LKEY)}catch(err){}L=freshL();normL();L.intro=true;saveL();newRun();break;
   case'close':if(mKind==='choice')break;closeModal();render();break;
   case'opt':pickOpt(+d.i);break;
   case'newrun':newRun();break;
+  case'bundle':ui.bundle=!ui.bundle;render();break;
+  case'honey':honeypot();break;case'auto':cycleAuto();break;
+  case'cred':buyCred(d.id);break;
+  case'lev':levOpen(d.id,+d.s,+d.x);break;case'levx':levClose(d.id);break;
+  case'reroll':reroll();break;case'spin':spin();break;
+  case'perk':{const p=PERKS.find(x=>x.id===d.id),lv=perk(p.id);if(lv<(p.max||1)&&L.bank>=p.cost){L.bank-=p.cost;L.perks[p.id]=lv+1;saveL();ach('perk');toast(`${p.e} ${p.n} unlocked`);sfx('ach');render(true)}break}
  }});
 $('#iTick').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
 
 /* ---------- boot ---------- */
 $('#adGrid').innerHTML=ADS.map(a=>`<button class="act" data-act="ad" data-id="${a.id}"><span class="e">${a.e}</span><span class="n">${a.n}</span><span class="c">${money(a.cost)} · +${a.hype} hype${a.heat?' · 🚨+'+a.heat:''}${a.risk?' · risky':''}${a.trust?' · +trust':''}</span><i class="cd"></i></button>`).join('');
-initNpc();
+$('#credGrid').innerHTML=CRED.map(k=>`<button class="act" data-act="cred" data-id="${k.id}"><span class="e">${k.e}</span><span class="n">${k.n}</span><span class="c"></span></button>`).join('');
+initNpc();initMis();
 if(S.active>=S.coins.length)S.active=S.coins.length?0:-1;
 render(true);buildTape();requestAnimationFrame(frame);
-if(!L.intro){L.intro=true;saveL();intro()}
+if(!L.intro){L.intro=true;saveL();intro()}else catchUp();
 setInterval(()=>{if(!document.hidden)step()},TICK);
 addEventListener('pagehide',()=>{save();saveL()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveL()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();saveL()}else catchUp()});
 addEventListener('resize',()=>render());
-window.RL={setK:(a,b,c)=>{BUYK=a;BUYE=b;TPK=c},get S(){return S},get L(){return L},get raid(){return raid},get choices(){return choices},CHOICES,step,launchCoin,rug,advertise,startRaid,raidTap,bust,retire,npcBuy,npcSell,setTab,render,queueChoice,showChoice,pickOpt,exChoice,ui,cur,netWorth,devDump,selfPump,fakeLock,fakePartner,closeModal};
+window.RL={catchUp,levOpen,levClose,spin,reroll,honeypot,cycleAuto,buyCred,startGev,misProg,get toRug(){return toRug},setK:(a,b,c)=>{BUYK=a;BUYE=b;TPK=c},get S(){return S},get L(){return L},get raid(){return raid},get choices(){return choices},CHOICES,step,launchCoin,rug,advertise,startRaid,raidTap,bust,retire,npcBuy,npcSell,setTab,render,queueChoice,showChoice,pickOpt,exChoice,ui,cur,netWorth,devDump,selfPump,fakeLock,fakePartner,closeModal};
 })();
 </script>
 </body>
