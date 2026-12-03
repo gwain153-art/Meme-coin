@@ -35,7 +35,7 @@ h3 .sp{flex:1}
 /* header */
 #top{position:sticky;top:0;z-index:10;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:rgba(7,7,13,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 #title{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,var(--p),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
-#cash{font-size:26px;font-weight:900;color:var(--g);text-shadow:0 0 18px rgba(43,255,136,.35);line-height:1.05}
+#cash{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:26px;font-weight:900;color:var(--g);text-shadow:0 0 18px rgba(43,255,136,.35);line-height:1.05}
 #nw{font-weight:800;font-size:15px}
 .iconBtn{width:38px;height:38px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:17px}
 .meter{display:flex;align-items:center;gap:5px;margin-top:7px}
@@ -46,7 +46,7 @@ h3 .sp{flex:1}
 #infBar{background:linear-gradient(90deg,var(--p),#d36bff)}
 .hot .bar{animation:glow 1s infinite}
 @keyframes glow{50%{box-shadow:0 0 14px rgba(255,61,110,.9)}}
-.pill{font-size:11px;font-weight:800;padding:6px 7px;border-radius:9px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.pill{max-width:46vw;overflow:hidden;text-overflow:ellipsis;font-size:11px;font-weight:800;padding:6px 7px;border-radius:9px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
 .meters2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .meter>span{font-size:13px;width:16px!important}
 #meta{margin-top:7px;font-size:12px;color:var(--dim);display:flex;gap:10px;align-items:center;white-space:nowrap;overflow:hidden}
@@ -349,7 +349,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.leng
 const uid=()=>Math.random().toString(36).slice(2,10);
 function randn(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 function poisson(l){if(l<=0)return 0;const e=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>e&&k<60);return k-1}
-function money(n){if(!isFinite(n))n=0;const a=Math.abs(n),s=n<0?'-':'';if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e4)return s+'$'+(a/1e3).toFixed(1)+'K';if(a>=1000)return s+'$'+Math.round(a).toLocaleString('en-GB');return s+'$'+a.toFixed(a<100&&a%1?2:0)}
+function money(n){if(!isFinite(n))n=0;const a=Math.abs(n),s=n<0?'-':'';if(a>=1e18)return s+'$'+a.toExponential(2).replace('e+','e');if(a>=1e15)return s+'$'+(a/1e15).toFixed(2)+'Qa';if(a>=1e12)return s+'$'+(a/1e12).toFixed(2)+'T';if(a>=1e9)return s+'$'+(a/1e9).toFixed(2)+'B';if(a>=1e6)return s+'$'+(a/1e6).toFixed(2)+'M';if(a>=1e4)return s+'$'+(a/1e3).toFixed(1)+'K';if(a>=1000)return s+'$'+Math.round(a).toLocaleString('en-GB');return s+'$'+a.toFixed(a<100&&a%1?2:0)}
 function priceFmt(p){if(!isFinite(p)||p<=0)return '$0';if(p>=1)return '$'+p.toFixed(2);if(p>=0.01)return '$'+p.toFixed(4);const[m,e]=p.toExponential(3).split('e');const z=-parseInt(e,10)-1;const sub='₀₁₂₃₄₅₆₇₈₉';return '$0.0'+String(z).split('').map(d=>sub[d]).join('')+m.replace('.','')}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function hashHue(s){let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;return h}
@@ -458,7 +458,8 @@ const cur=()=>S.coins[S.active]||null;
 const narr=id=>NARR.find(n=>n.id===id)||NARR[0];
 const bump=(c,k,v)=>{c[k]=clamp(c[k]+v,0,100)};
 function posVal(){let v=0;for(const id in S.pos){const n=S.npc.find(x=>x.id===id);if(n&&!n.dead)v+=S.pos[id].tok*n.p}return v}
-function levVal(id){const l=S.lev[id],n=S.npc.find(x=>x.id===id);if(!l||!n)return 0;return Math.max(0,l.m*(1+l.s*l.x*(n.p/l.e-1)))}
+function levVal(id){const l=S.lev[id],n=S.npc.find(x=>x.id===id);if(!l||!n)return 0;const N=l.m*l.x*(n.p/l.e),imp=1+N/n.liq*.5,pe=l.s>0?n.p/imp:n.p*imp;return Math.max(0,l.m*(1+l.s*l.x*(pe/l.e-1)))}
+const levMargin=n=>Math.floor(Math.min(S.cash*.1,n.liq/5));
 const levTot=()=>Object.keys(S.lev).reduce((a,id)=>a+levVal(id),0);
 const netWorth=()=>S.cash+S.coins.reduce((a,c)=>a+c.poolUsd,0)+posVal()+levTot();
 const gevOn=id=>!!(S.gev&&S.gev.id===id);
@@ -628,7 +629,7 @@ function spin(){if(spinning||Date.now()<L.spinAt)return;spinning=true;const tot=
  setTimeout(()=>{spinning=false;const msg=wheelPrize(i);ach('wheel');sfx(WHEEL[i].e==='👮'||WHEEL[i].e==='🤡'?'bad':'cash');buzz('success');modal(`<div class="bigE">${WHEEL[i].e}</div><h2>${WHEEL[i].e==='🎰'?'JACKPOT':'Wheel says...'}</h2><p>${msg}</p><button class="big go" data-act="close">Nice</button>`,'info');save();render(true)},3800)}
 
 /* ---------- leverage ---------- */
-function levOpen(id,side,x){const n=S.npc.find(q=>q.id===id);if(!n||n.dead||S.lev[id])return;const m=Math.floor(S.cash*.1);if(m<10)return;S.cash-=m;S.lev[id]={s:side,x,m,e:n.p};toast(`${side>0?'📈 Long':'📉 Short'} ${x}x on $${esc(n.ticker)} · ${money(m)} margin`);sfx('cash');buzz('light');render(true)}
+function levOpen(id,side,x){const n=S.npc.find(q=>q.id===id);if(!n||n.dead||S.lev[id])return;const m=Math.floor(Math.min(S.cash*.1,n.liq/x));if(m<10)return;const imp=1+m*x/n.liq*.5;S.cash-=m;S.lev[id]={s:side,x,m,e:side>0?n.p*imp:n.p/imp};toast(`${side>0?'📈 Long':'📉 Short'} ${x}x on $${esc(n.ticker)} · ${money(m)} margin`);sfx('cash');buzz('light');render(true)}
 function levClose(id){const l=S.lev[id];if(!l)return;const v=levVal(id);S.cash+=v;delete S.lev[id];const pl=v-l.m;if(pl>0)misProg('trade',pl);toast(`${pl>=0?'💰':'🩸'} Closed: ${pl>=0?'+':''}${money(pl)}`);sfx(pl>=0?'cash':'bad');render(true)}
 
 /* ---------- global events ---------- */
@@ -915,7 +916,7 @@ function renderLaunch(force){
 }
 function renderMarket(force){
  const sig=S.npc.map(n=>n.id).join()+'|'+openM+'|'+(openM&&S.lev[openM]?1:0);
- if(force||sig!==lastSig.mkt){lastSig.mkt=sig;$('#mList').innerHTML=S.npc.map(n=>`<div class="mrow" id="m-${n.id}"><button class="mtop" data-act="mopen" data-id="${n.id}"><div class="badge sm" style="--h:${hashHue(n.ticker)}">${n.emoji}</div><div class="grow"><b>$${esc(n.ticker)}</b><div class="sub">${esc(n.name)} · liq ${money(n.liq)}</div></div><canvas class="spark"></canvas><div class="right"><div class="mpx num"></div><div class="mcx num"></div></div></button>${openM===n.id?`<div class="mbody"><div class="sub mpos"></div><div class="mbtns"><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".1">10%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".25">25%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".5">50%</button><button class="pill2 sell" data-act="msell" data-id="${n.id}">Sell</button></div><div class="levline">⚡ Leverage (10% of cash as margin)</div>${S.lev[n.id]?`<div class="sub mlev" style="margin-top:6px"></div><div class="mbtns" style="grid-template-columns:1fr"><button class="pill2" data-act="levx" data-id="${n.id}">Close leveraged position</button></div>`:`<div class="lev"><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="5">Long 5x</button><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="25">Long 25x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="5">Short 5x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="25">Short 25x</button></div>`}</div>`:''}</div>`).join('')}
+ if(force||sig!==lastSig.mkt){lastSig.mkt=sig;$('#mList').innerHTML=S.npc.map(n=>`<div class="mrow" id="m-${n.id}"><button class="mtop" data-act="mopen" data-id="${n.id}"><div class="badge sm" style="--h:${hashHue(n.ticker)}">${n.emoji}</div><div class="grow"><b>$${esc(n.ticker)}</b><div class="sub">${esc(n.name)} · liq ${money(n.liq)}</div></div><canvas class="spark"></canvas><div class="right"><div class="mpx num"></div><div class="mcx num"></div></div></button>${openM===n.id?`<div class="mbody"><div class="sub mpos"></div><div class="mbtns"><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".1">10%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".25">25%</button><button class="pill2 buy" data-act="mbuy" data-id="${n.id}" data-f=".5">50%</button><button class="pill2 sell" data-act="msell" data-id="${n.id}">Sell</button></div><div class="levline">⚡ Leverage (10% of cash, capped by liquidity)</div>${S.lev[n.id]?`<div class="sub mlev" style="margin-top:6px"></div><div class="mbtns" style="grid-template-columns:1fr"><button class="pill2" data-act="levx" data-id="${n.id}">Close leveraged position</button></div>`:`<div class="lev"><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="5">Long 5x</button><button class="pill2 long" data-act="lev" data-id="${n.id}" data-s="1" data-x="25">Long 25x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="5">Short 5x</button><button class="pill2 short" data-act="lev" data-id="${n.id}" data-s="-1" data-x="25">Short 25x</button></div>`}</div>`:''}</div>`).join('')}
  let tv=0,tc=0;
  for(const n of S.npc){const row=document.getElementById('m-'+n.id);if(!row)continue;const ps=S.pos[n.id],ch=npcChg(n);
   row.classList.toggle('dead',!!n.dead);row.querySelector('.mpx').textContent=n.dead?'💀':priceFmt(n.p);const mcx=row.querySelector('.mcx');mcx.textContent=n.dead?'RUGGED':pct(ch);mcx.className='mcx num '+(n.dead||ch<0?'dn':'up');
@@ -923,7 +924,7 @@ function renderMarket(force){
   if(ps){const v=ps.tok*n.p;tv+=v;tc+=ps.cost}
   const mp=row.querySelector('.mpos');if(mp){if(ps){const v=ps.tok*n.p,pl=v-ps.cost;mp.innerHTML=`Your bag: <b>${money(v)}</b> <b class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${money(pl)} (${pct((v/ps.cost-1)*100)})</b>`}else mp.textContent=n.dead?'Rugged. Glad you weren\'t in.':'No position. Buy with % of your cash.';
    for(const b of row.querySelectorAll('[data-act=mbuy]'))b.disabled=!!n.dead||S.cash*+b.dataset.f<1;row.querySelector('[data-act=msell]').disabled=!ps||!!n.dead;
-   for(const b of row.querySelectorAll('[data-act=lev]'))b.disabled=!!n.dead||S.cash*.1<10;
+   for(const b of row.querySelectorAll('[data-act=lev]'))b.disabled=!!n.dead||Math.min(S.cash*.1,n.liq/+b.dataset.x)<10;
    const ml=row.querySelector('.mlev'),lv=S.lev[n.id];if(ml&&lv){const v=levVal(n.id),pl=v-lv.m,liq=lv.e*(1-lv.s*.95/lv.x);ml.innerHTML=`${lv.s>0?'📈 Long':'📉 Short'} ${lv.x}x · margin ${money(lv.m)} · value <b>${money(v)}</b> <b class="${pl>=0?'up':'dn'}">${pl>=0?'+':''}${money(pl)}</b><br>Liquidation at ${priceFmt(liq)}`}}
   if(S.lev[n.id]){tv+=levVal(n.id);tc+=S.lev[n.id].m}}
  $('#mSum').innerHTML=tc?`Holding <b class="num">${money(tv)}</b> · P&amp;L <b class="${tv>=tc?'up':'dn'} num">${tv>=tc?'+':''}${money(tv-tc)}</b>`:'No bags. Tap a coin to ape in. Any of them can rug you.';
