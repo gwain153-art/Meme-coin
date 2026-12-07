@@ -1,5 +1,10 @@
 name: Build IPA
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-latest
@@ -18,3 +23,10 @@ jobs:
         with:
           name: RoomLights-ipa
           path: build/RoomLights.ipa
+      - name: Publish IPAs to the builds branch
+        run: |
+          mkdir -p /tmp/out && cp build/*.ipa /tmp/out/
+          git config user.name "github-actions" && git config user.email "actions@github.com"
+          git checkout --orphan builds && git rm -rqf . && git clean -fdq
+          cp /tmp/out/*.ipa . && git add *.ipa
+          git commit -qm "IPAs from ${GITHUB_SHA::7}" && git push -f origin builds
