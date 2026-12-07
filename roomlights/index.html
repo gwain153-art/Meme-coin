@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Room Lights</title>
+<style>
+  :root { --bg:#08080e; --card:#12121c; --line:#24243a; --text:#ececf4; --muted:#8a8aa3; --accent:#7c6cff; --c:#7c6cff; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; background:var(--bg); color:var(--text); font:15px/1.4 -apple-system, system-ui, sans-serif; }
+  body { padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px); }
+  h1 { font-size:22px; font-weight:600; margin:0; }
+  .top { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .status { font-size:13px; color:var(--muted); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#555; margin-right:6px; vertical-align:1px; }
+  .dot.ok { background:#3ddc84; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; margin-bottom:12px; }
+  .card h2 { font-size:13px; font-weight:600; color:var(--muted); margin:0 0 10px; text-transform:uppercase; letter-spacing:.06em; }
+  button { font:inherit; color:var(--text); background:#1c1c2c; border:1px solid var(--line); border-radius:12px; padding:11px 14px; }
+  button:active { transform:scale(.97); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .orb { width:150px; height:150px; border-radius:50%; margin:6px auto 14px; background:radial-gradient(circle at 35% 30%, #fff8, var(--c) 45%, #000 120%); box-shadow:0 0 60px var(--c); transition:all .3s; }
+  .orb.off { background:#1a1a24; box-shadow:none; }
+  .row { display:flex; gap:10px; }
+  .row > * { flex:1; }
+  .swatches { display:grid; grid-template-columns:repeat(6,1fr); gap:10px; margin-bottom:12px; }
+  .sw { aspect-ratio:1; border-radius:50%; border:2px solid #0000; padding:0; }
+  .sw.sel { border-color:#fff; }
+  input[type=range] { width:100%; accent-color:var(--accent); }
+  input[type=color] { width:100%; height:44px; border:none; background:none; padding:0; }
+  .lbl { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); margin:6px 0 4px; }
+  .dev { display:flex; justify-content:space-between; align-items:center; padding:10px 4px; border-top:1px solid var(--line); }
+  .dev:first-child { border-top:none; }
+  .dev .n { font-weight:500; }
+  .dev .r { font-size:12px; color:var(--muted); }
+  .tag { font-size:11px; background:#3ddc8433; color:#3ddc84; padding:2px 6px; border-radius:6px; margin-left:6px; }
+  .effects { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+  .effects button { padding:9px 6px; font-size:13px; }
+  details summary { color:var(--muted); font-size:13px; padding:4px 0; }
+  .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+  input[type=text], select { width:100%; font:inherit; background:#0c0c14; color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .toast { position:fixed; left:16px; right:16px; bottom:calc(env(safe-area-inset-bottom) + 16px); background:#2a1a24; border:1px solid #ff5a7a55; color:#ffd0da; padding:12px; border-radius:12px; font-size:14px; display:none; }
+  .hidden { display:none; }
+  .empty { color:var(--muted); font-size:14px; padding:6px 4px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>Room Lights</h1>
+    <div class="status"><span id="dot" class="dot"></span><span id="statusText">Starting…</span></div>
+  </div>
+
+  <div id="controls" class="hidden">
+    <div class="card">
+      <div id="orb" class="orb"></div>
+      <div class="row">
+        <button class="primary" id="onBtn">On</button>
+        <button id="offBtn">Off</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Colour</h2>
+      <div class="swatches" id="swatches"></div>
+      <input type="color" id="picker" value="#7c6cff">
+      <div class="lbl"><span>Brightness</span><span id="bVal">100%</span></div>
+      <input type="range" id="bright" min="1" max="100" value="100">
+    </div>
+
+    <div class="card">
+      <h2>Effects</h2>
+      <div class="effects" id="effects"></div>
+      <div class="lbl"><span>Speed</span><span id="sVal">50</span></div>
+      <input type="range" id="speed" min="1" max="100" value="50">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="devHeader">Find your lights</h2>
+    <div id="connectedBox" class="hidden">
+      <div class="dev"><div><div class="n" id="connName"></div><div class="r mono" id="connInfo"></div></div><button id="discBtn">Disconnect</button></div>
+    </div>
+    <div id="scanBox">
+      <button class="primary" id="scanBtn" style="width:100%">Scan for lights</button>
+      <div class="lbl"><label><input type="checkbox" id="showAll"> Show unnamed devices</label></div>
+      <div id="devices"></div>
+      <div class="empty" id="scanHint">Close the Lotus Lamp app first, it hogs the connection.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Debug</summary>
+      <div class="lbl"><span>Write characteristic</span></div>
+      <select id="charSel"></select>
+      <div class="lbl"><span>Protocol</span></div>
+      <select id="protoSel"><option value="elk">ELK-BLEDOM (Lotus Lamp)</option><option value="triones">Triones / Happy Lighting</option></select>
+      <div class="lbl"><span>Send raw hex</span></div>
+      <div class="row"><input type="text" id="raw" class="mono" placeholder="7e 00 04 f0 00 01 ff 00 ef"><button id="rawBtn" style="flex:0 0 auto">Send</button></div>
+      <div class="lbl"><span>Log</span></div>
+      <div id="log" class="mono" style="max-height:160px; overflow:auto; color:var(--muted)"></div>
+    </details>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  var native = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.ble);
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { proto: 'elk', connected: false, on: true, color: [124, 108, 255], bright: 100, devices: {} };
+
+  function send(msg) {
+    if (native) window.webkit.messageHandlers.ble.postMessage(msg);
+    else fake(msg);
+  }
+  function log(t) {
+    var d = document.createElement('div'); d.textContent = t;
+    var l = $('log'); l.insertBefore(d, l.firstChild);
+    while (l.childNodes.length > 40) l.removeChild(l.lastChild);
+  }
+  function toast(t) {
+    var el = $('toast'); el.textContent = t; el.style.display = 'block';
+    clearTimeout(toast.t); toast.t = setTimeout(function () { el.style.display = 'none'; }, 4000);
+  }
+  function hex(bytes) { return bytes.map(function (b) { return ('0' + b.toString(16)).slice(-2); }).join(' '); }
+  function write(bytes) { log('> ' + hex(bytes)); send({ cmd: 'write', bytes: bytes }); }
+
+  // ---- protocols ----
+  var P = {
+    elk: {
+      on: function () { return [0x7e, 0x00, 0x04, 0xf0, 0x00, 0x01, 0xff, 0x00, 0xef]; },
+      off: function () { return [0x7e, 0x00, 0x04, 0x00, 0x00, 0x00, 0xff, 0x00, 0xef]; },
+      color: function (r, g, b) { return [0x7e, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xef]; },
+      bright: function (v) { return [0x7e, 0x00, 0x01, v, 0x00, 0x00, 0x00, 0x00, 0xef]; },
+      effect: function (n) { return [0x7e, 0x00, 0x03, n, 0x03, 0x00, 0x00, 0x00, 0xef]; },
+      speed: function (v) { return [0x7e, 0x00, 0x02, v, 0x00, 0x00, 0x00, 0x00, 0xef]; },
+      effects: [['Rainbow jump', 0x87], ['Rainbow fade', 0x89], ['Rainbow strobe', 0x88], ['Red pulse', 0x8a], ['Blue pulse', 0x8c], ['Green pulse', 0x8b]]
+    },
+    triones: {
+      on: function () { return [0xcc, 0x23, 0x33]; },
+      off: function () { return [0xcc, 0x24, 0x33]; },
+      color: function (r, g, b) { return [0x56, r, g, b, 0x00, 0xf0, 0xaa]; },
+      bright: null,
+      effect: function (n) { return [0xbb, n, speedT, 0x44]; },
+      speed: null,
+      effects: [['Rainbow fade', 0x25], ['Red pulse', 0x26], ['Green pulse', 0x27], ['Blue pulse', 0x28], ['Rainbow strobe', 0x30], ['Rainbow jump', 0x38]]
+    }
+  };
+  var speedT = 0x10;
+  function proto() { return P[state.proto] || P.elk; }
+
+  function sendColor() {
+    var c = state.color, p = proto();
+    if (p.bright) write(p.color(c[0], c[1], c[2]));
+    else { var k = state.bright / 100; write(p.color(Math.round(c[0] * k), Math.round(c[1] * k), Math.round(c[2] * k))); }
+    paintOrb();
+  }
+  function sendBright() {
+    var p = proto();
+    if (p.bright) write(p.bright(state.bright)); else sendColor();
+    paintOrb();
+  }
+  function paintOrb() {
+    var c = state.color, k = 0.35 + 0.65 * state.bright / 100;
+    document.documentElement.style.setProperty('--c', 'rgb(' + Math.round(c[0] * k) + ',' + Math.round(c[1] * k) + ',' + Math.round(c[2] * k) + ')');
+    $('orb').classList.toggle('off', !state.on);
+  }
+
+  // throttle for sliders / colour picker so we don't flood the controller
+  function throttle(fn, ms) {
+    var last = 0, timer = null;
+    return function () {
+      var now = Date.now(), wait = ms - (now - last);
+      clearTimeout(timer);
+      if (wait <= 0) { last = now; fn(); }
+      else timer = setTimeout(function () { last = Date.now(); fn(); }, wait);
+    };
+  }
+
+  // ---- UI wiring ----
+  $('onBtn').onclick = function () { state.on = true; write(proto().on()); paintOrb(); send({ cmd: 'haptic' }); };
+  $('offBtn').onclick = function () { state.on = false; write(proto().off()); paintOrb(); send({ cmd: 'haptic' }); };
+
+  var presets = ['#ff2a2a', '#ff7a1a', '#ffd21a', '#2aff6a', '#1ad2ff', '#2a5aff', '#7c6cff', '#d22aff', '#ff2aa0', '#ffffff', '#ffb070', '#ff5a5a'];
+  presets.forEach(function (h) {
+    var b = document.createElement('button'); b.className = 'sw'; b.style.background = h;
+    b.onclick = function () {
+      document.querySelectorAll('.sw').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel');
+      $('picker').value = h; setHex(h); state.on = true; sendColor(); send({ cmd: 'haptic' });
+    };
+    $('swatches').appendChild(b);
+  });
+  function setHex(h) { state.color = [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }
+  var colorT = throttle(sendColor, 90);
+  $('picker').oninput = function () { setHex(this.value); state.on = true; colorT(); };
+
+  var brightT = throttle(sendBright, 90);
+  $('bright').oninput = function () { state.bright = +this.value; $('bVal').textContent = this.value + '%'; brightT(); };
+
+  var speedFn = throttle(function () {
+    var p = proto(), v = +$('speed').value;
+    if (p.speed) write(p.speed(v));
+    else speedT = Math.max(1, Math.round(0x1f - v * 0x1e / 100));
+  }, 120);
+  $('speed').oninput = function () { $('sVal').textContent = this.value; speedFn(); };
+
+  function renderEffects() {
+    var box = $('effects'); box.innerHTML = '';
+    proto().effects.forEach(function (e) {
+      var b = document.createElement('button'); b.textContent = e[0];
+      b.onclick = function () { state.on = true; write(proto().effect(e[1])); send({ cmd: 'haptic' }); };
+      box.appendChild(b);
+    });
+  }
+
+  $('scanBtn').onclick = function () { state.devices = {}; renderDevices(); send({ cmd: 'scan' }); };
+  $('showAll').onchange = renderDevices;
+  $('discBtn').onclick = function () { send({ cmd: 'disconnect' }); };
+  $('protoSel').onchange = function () { state.proto = this.value; renderEffects(); send({ cmd: 'useChar', uuid: $('charSel').value, proto: state.proto }); };
+  $('charSel').onchange = function () { send({ cmd: 'useChar', uuid: this.value, proto: state.proto }); };
+  $('rawBtn').onclick = function () {
+    var bytes = $('raw').value.replace(/0x/gi, '').split(/[\s,]+/).filter(Boolean).map(function (x) { return parseInt(x, 16); });
+    if (!bytes.length || bytes.some(isNaN) || bytes.some(function (b) { return b < 0 || b > 255; })) { toast('Hex bytes only, like: 7e 00 04 f0 00 01 ff 00 ef'); return; }
+    write(bytes);
+  };
+
+  var LIKELY = /ELK|BLEDOM|MELK|LEDBLE|LEDBlue|Triones|QHM|LED|Lotus|BLE-LED/i;
+  function renderDevices() {
+    var box = $('devices'); box.innerHTML = '';
+    var list = Object.keys(state.devices).map(function (k) { return state.devices[k]; })
+      .filter(function (d) { return $('showAll').checked || d.name; })
+      .sort(function (a, b) { return (LIKELY.test(b.name) - LIKELY.test(a.name)) || (b.rssi - a.rssi); });
+    list.forEach(function (d) {
+      var row = document.createElement('div'); row.className = 'dev';
+      var left = document.createElement('div');
+      var n = document.createElement('div'); n.className = 'n'; n.textContent = d.name || 'Unnamed';
+      if (LIKELY.test(d.name)) { var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'likely'; n.appendChild(t); }
+      var r = document.createElement('div'); r.className = 'r'; r.textContent = 'Signal ' + d.rssi + ' dBm';
+      left.appendChild(n); left.appendChild(r);
+      var b = document.createElement('button'); b.textContent = 'Connect';
+      b.onclick = function () { send({ cmd: 'connect', id: d.id }); };
+      row.appendChild(left); row.appendChild(b); box.appendChild(row);
+    });
+  }
+
+  function setStatus(text, ok) { $('statusText').textContent = text; $('dot').classList.toggle('ok', !!ok); }
+
+  // ---- events from native ----
+  window.bleEvent = function (e) {
+    switch (e.type) {
+      case 'state':
+        if (e.state === 'on') { if (!state.connected) setStatus('Bluetooth ready', false); }
+        else if (e.state === 'unauthorized') { setStatus('No permission', false); toast('Allow Bluetooth for Room Lights in Settings > Privacy & Security > Bluetooth.'); }
+        else if (e.state === 'off') { setStatus('Bluetooth off', false); toast('Turn Bluetooth on.'); }
+        else setStatus('Bluetooth ' + e.state, false);
+        break;
+      case 'scanning':
+        $('scanBtn').textContent = e.on ? 'Scanning…' : 'Scan for lights';
+        if (!e.on && !Object.keys(state.devices).length) $('scanHint').textContent = 'Nothing found. Is the strip powered, and the Lotus Lamp app closed?';
+        break;
+      case 'device':
+        state.devices[e.id] = e; renderDevices(); break;
+      case 'connecting':
+        setStatus('Connecting to ' + (e.name || 'device') + '…', false); break;
+      case 'connected':
+        state.connected = true; state.proto = e.proto;
+        $('protoSel').value = e.proto;
+        var sel = $('charSel'); sel.innerHTML = '';
+        (e.chars || []).forEach(function (c) { var o = document.createElement('option'); o.value = c; o.textContent = c; if (c === e.char) o.selected = true; sel.appendChild(o); });
+        $('connName').textContent = e.name; $('connInfo').textContent = 'via ' + e.char + ' · ' + e.proto;
+        $('connectedBox').classList.remove('hidden'); $('scanBox').classList.add('hidden'); $('controls').classList.remove('hidden');
+        $('devHeader').textContent = 'Connected';
+        setStatus('Connected', true); renderEffects(); paintOrb(); log('connected ' + e.name + ' ' + e.char);
+        break;
+      case 'disconnected':
+        state.connected = false;
+        $('connectedBox').classList.add('hidden'); $('scanBox').classList.remove('hidden'); $('controls').classList.add('hidden');
+        $('devHeader').textContent = 'Find your lights';
+        setStatus('Disconnected', false); break;
+      case 'error':
+        toast(e.message); log('! ' + e.message); break;
+    }
+  };
+
+  // ---- browser preview (no native bridge): fake device so the UI can be tested ----
+  function fake(msg) {
+    setTimeout(function () {
+      if (msg.cmd === 'hello') bleEvent({ type: 'state', state: 'on' });
+      if (msg.cmd === 'scan') {
+        bleEvent({ type: 'scanning', on: true });
+        bleEvent({ type: 'device', id: 'A', name: 'ELK-BLEDOM', rssi: -58 });
+        bleEvent({ type: 'device', id: 'B', name: 'Someone\'s AirPods', rssi: -80 });
+        bleEvent({ type: 'scanning', on: false });
+      }
+      if (msg.cmd === 'connect') bleEvent({ type: 'connected', id: msg.id, name: 'ELK-BLEDOM', char: 'FFF3', proto: 'elk', chars: ['FFF3'] });
+      if (msg.cmd === 'disconnect') bleEvent({ type: 'disconnected' });
+    }, 50);
+  }
+
+  renderEffects(); paintOrb();
+  send({ cmd: 'hello' });
+})();
+</script>
+</body>
+</html>
